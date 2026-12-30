@@ -6,10 +6,10 @@
     if (host.endsWith('.github.io')) {
       var owner = host.split('.')[0];
       var parts = window.location.pathname.split('/').filter(Boolean);
-      var repo = parts[0] || 'aighbours';
+      var repo = parts[0] || 'Aighbours';
       return owner + '/' + repo;
     }
-    return 'bigboi-alt/aighbours';
+    return 'bigboi-alt/Aighbours';
   }
 
   function detectOS() {
