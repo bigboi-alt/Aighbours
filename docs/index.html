@@ -1,182 +1,212 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mode="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VEIN — Multi-Agent Workspace</title>
+    <title>VEIN — Local Multi-Agent Terminal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <header class="header">
-      <div class="brand">
-        <div class="mark">&lt;&gt;</div>
-        <div>
-          <div class="brand-name">VEIN</div>
-          <div class="brand-sub">MULTI-AGENT WORKSPACE</div>
+    <!-- Razor-thin bloodline scroll indicator -->
+    <div class="bloodline-progress" id="scroll-bar"></div>
+
+    <!-- Plain Notion-clean top bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="#" class="crumb">
+          <span class="blood-dot"></span>
+          <span class="mono">vein</span>
+          <span class="sep">/</span>
+          <span class="muted mono" id="nav-version">v0.1.0</span>
+        </a>
+
+        <div class="topbar-actions">
+          <button type="button" class="text-btn mono" id="ascii-toggle" title="Pause or resume ASCII motion">
+            ascii: live
+          </button>
+          <button type="button" class="text-btn mono" id="theme-toggle" title="Switch dark / paper mode">
+            paper
+          </button>
+          <a
+            id="repo-link"
+            href="https://github.com/bigboi-alt/Aighbours"
+            target="_blank"
+            rel="noreferrer"
+            class="text-btn mono"
+          >
+            github ↗
+          </a>
         </div>
       </div>
-
-      <nav class="nav">
-        <a href="#downloads" class="btn">downloads</a>
-        <a href="#architecture" class="btn">features</a>
-        <a id="repo-link" href="https://github.com/bigboi-alt/Aighbours" target="_blank" rel="noreferrer" class="btn">
-          github
-        </a>
-      </nav>
     </header>
 
-    <main class="container">
-      <section class="grid">
-        <!-- Left Column -->
-        <div class="col">
-          <div class="card hero-card">
-            <div class="micro" id="release-badge">LATEST RELEASE · CHECKING GITHUB...</div>
-            <h1 class="hero-title">VEIN</h1>
-            <p class="hero-desc">
-              Matte minimal desktop terminal for multi-agent workflows. Run OpenCode, local Ollama models, MCP servers, and your own API keys in one workspace.
-            </p>
+    <main class="page">
+      <!-- ASCII Living Banner -->
+      <section class="ascii-stage" aria-label="Interactive ASCII Vein Field">
+        <div class="ascii-meta mono">
+          <span>[00] LIVE SIGNAL FIELD — MOVE CURSOR ACROSS CANVAS</span>
+          <span id="ascii-fps">STREAM // ACTIVE</span>
+        </div>
+        <pre id="ascii-canvas" class="ascii-canvas mono" aria-hidden="true"></pre>
+      </section>
 
-            <div class="cta-row">
-              <a id="primary-download" href="#downloads" class="btn-solid">
-                DOWNLOAD LATEST
-              </a>
-              <a id="all-releases-link" href="https://github.com/bigboi-alt/Aighbours/releases" target="_blank" rel="noreferrer" class="btn">
-                all releases
-              </a>
-            </div>
-
-            <div class="micro" id="primary-asset-meta">
-              auto-synced with github actions · windows, macos, linux
-            </div>
-          </div>
-
-          <div class="stats">
-            <div class="stat">
-              <div class="micro">VERSION</div>
-              <div class="stat-val" id="stat-version">—</div>
-              <div class="stat-sub" id="stat-date">github releases</div>
-            </div>
-            <div class="stat">
-              <div class="micro">PLATFORMS</div>
-              <div class="stat-val">3</div>
-              <div class="stat-sub">win / mac / linux</div>
-            </div>
-            <div class="stat">
-              <div class="micro">STORAGE</div>
-              <div class="stat-val">0</div>
-              <div class="stat-sub">100% local · free</div>
-            </div>
-          </div>
-
-          <div id="architecture" class="section-block">
-            <div class="section-head">
-              <div class="section-title">what's inside</div>
-              <div class="section-sub">no cloud account, no telemetry, portable keys</div>
-            </div>
-            <div class="feature-grid">
-              <div class="feature-box">
-                <div class="feature-title">top role bar</div>
-                <div class="feature-text">See every open agent, rename inline, assign roles, and pin panes side-by-side.</div>
-              </div>
-              <div class="feature-box">
-                <div class="feature-title">opencode + pty</div>
-                <div class="feature-text">Real embedded terminal for opencode, claude code, codex, or shell with peer sharing.</div>
-              </div>
-              <div class="feature-box">
-                <div class="feature-title">skills &amp; mcps</div>
-                <div class="feature-text">Input markdown skills, connect stdio/http mcp tools, and transport aes-256 key bundles.</div>
-              </div>
-              <div class="feature-box">
-                <div class="feature-title">multi-folder</div>
-                <div class="feature-text">Launch with zero folders, a single repo, or multiple directories together.</div>
-              </div>
-            </div>
-          </div>
+      <!-- Notion Editorial Document Header -->
+      <section class="doc-head">
+        <div class="doc-icon mono" aria-hidden="true">&lt;v&gt;</div>
+        <div class="doc-kicker mono">
+          <span class="blood-text">BLOODLINE // WORKSPACE</span>
+          <span>·</span>
+          <span id="release-badge">SYNCING LATEST RELEASE...</span>
         </div>
 
-        <!-- Right Column -->
-        <div class="col" id="downloads">
-          <div class="card side-card">
-            <div class="side-head">
-              <div>
-                <div class="section-title">direct downloads</div>
-                <div class="section-sub">auto-updated from github actions</div>
-              </div>
-              <span class="micro" id="detected-os">OS: AUTO</span>
-            </div>
+        <h1 class="doc-title">
+          One quiet terminal.<br />
+          <em>Every agent in the same room.</em>
+        </h1>
 
-            <div class="download-list" id="platform-list">
-              <div class="dl-row">
-                <div>
-                  <div class="dl-name">windows x64</div>
-                  <div class="dl-meta">loading latest .zip / .exe / .msi...</div>
-                </div>
-                <span class="dl-arrow">&gt;</span>
-              </div>
-              <div class="dl-row">
-                <div>
-                  <div class="dl-name">macos universal</div>
-                  <div class="dl-meta">loading latest .dmg / .tar.gz...</div>
-                </div>
-                <span class="dl-arrow">&gt;</span>
-              </div>
-              <div class="dl-row">
-                <div>
-                  <div class="dl-name">linux x64</div>
-                  <div class="dl-meta">loading latest .AppImage / .deb...</div>
-                </div>
-                <span class="dl-arrow">&gt;</span>
-              </div>
-            </div>
+        <p class="doc-lead">
+          VEIN is a featherweight, 100% local desktop workspace where OpenCode, local Ollama models,
+          Claude, GPT, and MCP tools share context in plain sight. No cloud account. No telemetry.
+          Bring your own keys, keep your own machine.
+        </p>
+
+        <!-- Primary Action Strip -->
+        <div class="download-bar">
+          <a id="primary-download" href="#releases" class="primary-cta">
+            <span class="cta-dot"></span>
+            <span id="primary-cta-label">Download Latest</span>
+          </a>
+
+          <div class="os-switcher mono" role="tablist" aria-label="Platform selector">
+            <button type="button" class="os-tab active" data-os="windows">win</button>
+            <button type="button" class="os-tab" data-os="macos">mac</button>
+            <button type="button" class="os-tab" data-os="linux">linux</button>
           </div>
 
-          <div class="card side-card">
-            <div class="side-head">
-              <div>
-                <div class="section-title">build targets</div>
-                <div class="section-sub">tauri v2 native binaries</div>
-              </div>
-            </div>
+          <a
+            id="all-releases-link"
+            href="https://github.com/bigboi-alt/Aighbours/releases"
+            target="_blank"
+            rel="noreferrer"
+            class="quiet-link mono"
+          >
+            all builds ↗
+          </a>
+        </div>
 
-            <div class="squad-grid">
-              <div class="squad-item">
-                <span class="sq-badge">W</span>
-                <div>
-                  <div class="dl-name">Windows</div>
-                  <div class="dl-meta">.zip + .exe + .msi</div>
-                </div>
-              </div>
-              <div class="squad-item">
-                <span class="sq-badge">M</span>
-                <div>
-                  <div class="dl-name">macOS</div>
-                  <div class="dl-meta">.dmg universal</div>
-                </div>
-              </div>
-              <div class="squad-item">
-                <span class="sq-badge">L</span>
-                <div>
-                  <div class="dl-name">Linux</div>
-                  <div class="dl-meta">.AppImage + .deb</div>
-                </div>
-              </div>
-              <div class="squad-item">
-                <span class="sq-badge">0</span>
-                <div>
-                  <div class="dl-name">License</div>
-                  <div class="dl-meta">free &amp; local-only</div>
-                </div>
-              </div>
-            </div>
+        <div class="asset-caption mono" id="primary-asset-meta">
+          auto-updated from github releases · windows .zip / .exe · macos .dmg · linux .AppImage
+        </div>
+      </section>
+
+      <hr class="blood-rule" />
+
+      <!-- Notion-style Properties Block -->
+      <section class="props-table mono">
+        <div class="prop-row">
+          <div class="prop-key">release</div>
+          <div class="prop-val" id="stat-version">v0.1.0</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key">published</div>
+          <div class="prop-val" id="stat-date">—</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key">runtime</div>
+          <div class="prop-val">tauri v2 · rust pty · zero telemetry</div>
+        </div>
+        <div class="prop-row">
+          <div class="prop-key">storage</div>
+          <div class="prop-val">100% local · aes-256 portable key bundles</div>
+        </div>
+      </section>
+
+      <!-- Notion Callout Block with Live ASCII Swarm Diagram -->
+      <section class="callout">
+        <div class="callout-head mono">
+          <span class="blood-text">01 // PEER CONTEXT BUS</span>
+          <span class="muted">live topology simulation</span>
+        </div>
+        <pre id="ascii-pipeline" class="ascii-pipeline mono"></pre>
+        <p class="callout-note">
+          Summon multiple agents into one workspace, rename them inline, assign their roles on the
+          top bar, and let them read what sibling agents and OpenCode are actually doing.
+        </p>
+      </section>
+
+      <!-- Notion Toggle Blocks (clean expandable documentation) -->
+      <section class="toggles" id="features">
+        <div class="section-eyebrow mono">02 // ARCHITECTURE NOTES</div>
+
+        <details class="notion-toggle" open>
+          <summary>
+            <span class="toggle-arrow mono">▸</span>
+            <span class="toggle-title">Start without a folder, one folder, or ten</span>
+            <span class="toggle-tag mono">launcher</span>
+          </summary>
+          <div class="toggle-body">
+            Before opening a workspace, choose a weightless <strong>Scratchpad</strong> (no folder),
+            attach a <strong>Single Project</strong>, or combine <strong>Multiple Folders</strong> so
+            agents and terminals move across repositories together.
+          </div>
+        </details>
+
+        <details class="notion-toggle">
+          <summary>
+            <span class="toggle-arrow mono">▸</span>
+            <span class="toggle-title">OpenCode CLI + local Ollama + BYOK APIs side by side</span>
+            <span class="toggle-tag mono">runtime</span>
+          </summary>
+          <div class="toggle-body">
+            Run real interactive <code>opencode</code>, <code>claude</code>, <code>codex</code>, or
+            system shells inside native PTY panes right next to streaming chats powered by Ollama,
+            LM Studio, OpenAI, Anthropic, Gemini, OpenRouter, or Groq.
+          </div>
+        </details>
+
+        <details class="notion-toggle">
+          <summary>
+            <span class="toggle-arrow mono">▸</span>
+            <span class="toggle-title">Skills, MCP servers, Styles, and portable encrypted keys</span>
+            <span class="toggle-tag mono">settings</span>
+          </summary>
+          <div class="toggle-body">
+            Write or import Markdown <strong>Skills</strong>, connect stdio/HTTP <strong>MCP</strong>
+            tool servers, switch <strong>Styles</strong> (Matte Black, Matte White, Bloodline,
+            Obsidian), and export your whole setup into an AES-256-GCM <code>.vein.json</code> bundle.
+          </div>
+        </details>
+      </section>
+
+      <hr class="hairline" />
+
+      <!-- Plain Editorial Download Table -->
+      <section class="releases-section" id="releases">
+        <div class="releases-header">
+          <div>
+            <div class="section-eyebrow mono">03 // DIRECT BINARIES</div>
+            <h2 class="section-h2">Downloads</h2>
+          </div>
+          <span class="mono muted" id="detected-os">OS: AUTO</span>
+        </div>
+
+        <div class="release-table" id="platform-list">
+          <div class="release-row">
+            <span class="mono">loading assets from github...</span>
           </div>
         </div>
       </section>
+
+      <footer class="footer mono">
+        <span>VEIN · FREE &amp; LOCAL-FIRST</span>
+        <span>AUTO-SYNCED VIA GITHUB ACTIONS + CLOUDFLARE</span>
+      </footer>
     </main>
 
     <script src="./app.js"></script>
