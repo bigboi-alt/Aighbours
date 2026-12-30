@@ -58,7 +58,7 @@
       document.getElementById('stat-date').textContent = date;
 
       var winZip = pickAsset(assets, [/portable\.zip$/i, /windows.*\.zip$/i, /\.msi$/i, /\.exe$/i]);
-      var winInst = pickAsset(assets, [/\.msi$/i, /-setup\.exe$/i, /\.exe$/i]);
+      var winInst = pickAsset(assets, [/-setup\.exe$/i, /\.msi$/i, /\.exe$/i]);
       var macAsset = pickAsset(assets, [/\.dmg$/i, /darwin.*\.tar\.gz$/i, /\.app\.tar\.gz$/i]);
       var linuxAsset = pickAsset(assets, [/\.AppImage$/i, /\.deb$/i, /\.rpm$/i]);
 
