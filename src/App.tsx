@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus, Sparkles } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import {
   AgentInstance,
   PeerActivityEvent,
@@ -82,7 +82,7 @@ export const App: React.FC = () => {
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
   const [peerEvents, setPeerEvents] = useState<PeerActivityEvent[]>([]);
-  const [showPeerRail, setShowPeerRail] = useState(true);
+  const [showPeerRail, setShowPeerRail] = useState(false);
   const [showSummon, setShowSummon] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab | null>(null);
 
@@ -297,25 +297,24 @@ export const App: React.FC = () => {
           <main className="workspace-body">
             {visibleAgents.length === 0 ? (
               <div
-                className="panel-elevated"
+                className="surface-elevated"
                 style={{
                   flex: 1,
                   display: 'flex',
                   flexDirection: 'column',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  gap: 12,
+                  gap: 10,
                   padding: 24,
                 }}
               >
-                <Sparkles size={24} style={{ color: 'var(--accent)' }} />
-                <div style={{ fontSize: '1.15rem', fontWeight: 600 }}>No agents summoned yet</div>
+                <div className="serif" style={{ fontSize: '1.6rem' }}>Empty workspace</div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  Summon an AI chat agent, a local Ollama model, or OpenCode CLI into this workspace.
+                  Open a chat, local model, or OpenCode terminal.
                 </div>
-                <button type="button" className="btn btn-accent" onClick={() => setShowSummon(true)}>
+                <button type="button" className="btn btn-primary" onClick={() => setShowSummon(true)}>
                   <Plus size={14} />
-                  Summon Agent / New Chat
+                  New Chat
                 </button>
               </div>
             ) : (

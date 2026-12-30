@@ -14,7 +14,6 @@ import {
   EyeOff,
   CheckCircle2,
   RefreshCw,
-  Shield,
 } from 'lucide-react';
 import {
   AgentPersona,
@@ -42,23 +41,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
 }) => {
   const [tab, setTab] = useState<SettingsTab>(initialTab);
-
-  // Skills state
   const [selectedSkillId, setSelectedSkillId] = useState<string>(state.skills[0]?.id || '');
   const skillFileRef = useRef<HTMLInputElement | null>(null);
 
-  // Profile & Transport state
   const [showKeys, setShowKeys] = useState(false);
   const [bundlePassphrase, setBundlePassphrase] = useState('');
   const [bundleStatus, setBundleStatus] = useState<string | null>(null);
   const [localTestStatus, setLocalTestStatus] = useState<string | null>(null);
   const importFileRef = useRef<HTMLInputElement | null>(null);
 
-  // MCP state
   const [selectedMcpId, setSelectedMcpId] = useState<string>(state.mcps[0]?.id || '');
   const [testingMcp, setTestingMcp] = useState(false);
-
-  // Persona state
   const [selectedPersonaId, setSelectedPersonaId] = useState<string>(
     state.ai.personas[0]?.id || '',
   );
@@ -78,10 +71,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const addSkill = () => {
     const newSkill: SkillItem = {
       id: crypto.randomUUID(),
-      name: 'New Custom Skill',
+      name: 'New Skill',
       category: 'Custom',
-      description: 'Describe when an agent should apply this skill.',
-      instructions: 'Write clear markdown instructions for the AI agent here.',
+      description: 'Short summary',
+      instructions: 'Write markdown instructions here.',
       enabled: true,
     };
     onChangeState((prev) => ({ ...prev, skills: [newSkill, ...prev.skills] }));
@@ -116,8 +109,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       URL.revokeObjectURL(url);
       setBundleStatus(
         bundlePassphrase.trim()
-          ? 'Exported AES-256 encrypted portable bundle.'
-          : 'Exported portable JSON bundle (unencrypted).',
+          ? 'Exported AES-256 encrypted bundle.'
+          : 'Exported portable JSON bundle.',
       );
     } catch (err) {
       setBundleStatus(err instanceof Error ? err.message : String(err));
@@ -136,26 +129,26 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         mcps: imported.mcps || prev.mcps,
         ai: imported.ai ? { ...prev.ai, ...imported.ai } : prev.ai,
       }));
-      setBundleStatus('Imported keys, skills, MCPs, and styles cleanly.');
+      setBundleStatus('Imported keys, skills, MCPs, and styles.');
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       setBundleStatus(
         msg === 'PASS_REQUIRED'
-          ? 'This bundle is encrypted — enter its passphrase above and re-select the file.'
+          ? 'Bundle is encrypted — enter its passphrase and select the file again.'
           : msg,
       );
     }
   };
 
   const testLocalConnection = async (kind: 'ollama' | 'lmstudio') => {
-    setLocalTestStatus(`Probing ${kind}...`);
+    setLocalTestStatus(`Checking ${kind}...`);
     try {
       const url = kind === 'ollama' ? state.profile.ollamaUrl : state.profile.lmstudioUrl;
       const models = await probeLocalModels(kind, url);
       setLocalTestStatus(
         models.length > 0
-          ? `${kind} connected (${models.length} models: ${models.slice(0, 4).join(', ')})`
-          : `${kind} responded, 0 models listed.`,
+          ? `${kind}: ${models.length} models (${models.slice(0, 4).join(', ')})`
+          : `${kind} responded, 0 models found.`,
       );
     } catch (err) {
       setLocalTestStatus(`${kind} unreachable: ${err instanceof Error ? err.message : String(err)}`);
@@ -169,15 +162,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }));
   };
 
-  const addMcp = (preset?: Partial<McpServerConfig>) => {
+  const addMcp = () => {
     const server: McpServerConfig = {
       id: crypto.randomUUID(),
-      name: preset?.name || 'Custom MCP',
-      transport: preset?.transport || 'stdio',
-      command: preset?.command || 'npx',
-      args: preset?.args || ['-y', '@modelcontextprotocol/server-memory'],
-      env: preset?.env || {},
-      url: preset?.url || '',
+      name: 'New MCP',
+      transport: 'stdio',
+      command: 'npx',
+      args: ['-y', '@modelcontextprotocol/server-memory'],
+      env: {},
+      url: '',
       enabled: true,
       discoveredTools: [],
     };
@@ -213,9 +206,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   const addPersona = () => {
     const p: AgentPersona = {
       id: crypto.randomUUID(),
-      name: 'Specialist',
-      role: 'Analyst',
-      tagline: 'Custom agent persona',
+      name: 'Custom',
+      role: 'helper',
+      tagline: 'Custom preset',
       engineKind: 'api',
       apiProvider: 'openai',
       localProvider: 'ollama',
@@ -224,8 +217,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       cliCommand: 'opencode',
       cliArgs: [],
       defaultSkillIds: [],
-      systemPrompt: 'You are a focused specialist.',
-      accent: '#34d399',
+      systemPrompt: '',
+      accent: '#f2efe9',
     };
     onChangeState((prev) => ({
       ...prev,
@@ -236,57 +229,54 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   const tabs: Array<{ id: SettingsTab; label: string; icon: React.ReactNode }> = [
     { id: 'skills', label: 'Skills', icon: <Sparkles size={14} /> },
-    { id: 'profile', label: 'Profile & Keys', icon: <User size={14} /> },
+    { id: 'profile', label: 'Profile', icon: <User size={14} /> },
     { id: 'styles', label: 'Styles', icon: <Palette size={14} /> },
     { id: 'mcps', label: 'MCPs', icon: <Plug size={14} /> },
-    { id: 'ai', label: 'AI & Agents', icon: <Sliders size={14} /> },
+    { id: 'ai', label: 'AI', icon: <Sliders size={14} /> },
   ];
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" style={{ height: '84vh' }} onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
+      <div className="modal-card" style={{ height: '82vh' }} onClick={(e) => e.stopPropagation()}>
         <div
           style={{
-            padding: '13px 18px',
+            height: 46,
+            padding: '0 16px',
             borderBottom: 'var(--border-w) solid var(--border-color)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
           }}
         >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <span className="micro-label">VEIN // SETTINGS</span>
-            <span className="chip">
-              <Shield size={11} />
-              Stored 100% Locally
-            </span>
-          </div>
-          <button type="button" className="btn btn-icon" onClick={onClose}>
+          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>Settings</span>
+          <button type="button" className="btn btn-ghost btn-icon" onClick={onClose}>
             <X size={15} />
           </button>
         </div>
 
-        {/* Body with Sidebar Tabs */}
         <div style={{ flex: 1, minHeight: 0, display: 'flex' }}>
           <nav
             style={{
-              width: 190,
+              width: 168,
               flexShrink: 0,
               borderRight: 'var(--border-w) solid var(--border-color)',
-              padding: 12,
+              padding: 10,
               display: 'flex',
               flexDirection: 'column',
-              gap: 4,
-              background: 'var(--bg-surface)',
+              gap: 3,
             }}
           >
             {tabs.map((t) => (
               <button
                 key={t.id}
                 type="button"
-                className={`btn ${tab === t.id ? 'btn-accent' : 'btn-ghost'}`}
-                style={{ justifyContent: 'flex-start', padding: '8px 12px' }}
+                className="btn btn-ghost"
+                style={{
+                  justifyContent: 'flex-start',
+                  padding: '7px 10px',
+                  background: tab === t.id ? 'var(--bg-surface)' : 'transparent',
+                  color: tab === t.id ? 'var(--text-primary)' : 'var(--text-secondary)',
+                }}
                 onClick={() => setTab(t.id)}
               >
                 {t.icon}
@@ -295,16 +285,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             ))}
           </nav>
 
-          {/* Tab Content */}
           <div style={{ flex: 1, minWidth: 0, overflowY: 'auto', padding: 18 }}>
-            {/* 1. SKILLS TAB */}
+            {/* SKILLS */}
             {tab === 'skills' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: '1rem' }}>Agent Skills</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>Skills</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Input reusable Markdown instructions (like Claude & ChatGPT Skills) and equip them to any agent.
+                      Reusable markdown instructions you can attach to any chat.
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: 6 }}>
@@ -319,66 +308,48 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         e.target.value = '';
                       }}
                     />
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => skillFileRef.current?.click()}
-                    >
-                      <Upload size={13} />
+                    <button type="button" className="btn" onClick={() => skillFileRef.current?.click()}>
+                      <Upload size={12} />
                       Import .md
                     </button>
-                    <button type="button" className="btn btn-accent" onClick={addSkill}>
-                      <Plus size={13} />
+                    <button type="button" className="btn btn-primary" onClick={addSkill}>
+                      <Plus size={12} />
                       New Skill
                     </button>
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: 12 }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 12 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     {state.skills.map((s) => (
                       <button
                         key={s.id}
                         type="button"
                         onClick={() => setSelectedSkillId(s.id)}
-                        className="panel"
-                        style={{
-                          textAlign: 'left',
-                          padding: '9px 11px',
-                          cursor: 'pointer',
-                          borderColor:
-                            activeSkill?.id === s.id ? 'var(--accent)' : 'var(--border-color)',
-                          background:
-                            activeSkill?.id === s.id ? 'var(--accent-soft)' : 'var(--bg-surface)',
-                          color: 'var(--text-primary)',
-                        }}
+                        className={`choice-card ${activeSkill?.id === s.id ? 'selected' : ''}`}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontWeight: 600, fontSize: '0.8rem' }}>{s.name}</span>
+                          <span style={{ fontWeight: 500, fontSize: '0.8rem' }}>{s.name}</span>
                           <span
                             className="agent-dot"
-                            style={{ background: s.enabled ? 'var(--accent)' : 'var(--text-muted)' }}
+                            style={{ background: s.enabled ? 'var(--text-primary)' : 'var(--text-muted)' }}
                           />
                         </div>
-                        <div className="micro-label" style={{ fontSize: '0.58rem', marginTop: 3 }}>
-                          {s.category}
-                        </div>
+                        <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{s.category}</span>
                       </button>
                     ))}
                   </div>
 
                   {activeSkill && (
-                    <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <div className="surface" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.8rem', cursor: 'pointer' }}>
                           <input
                             type="checkbox"
                             checked={activeSkill.enabled}
-                            onChange={(e) =>
-                              updateSkill(activeSkill.id, { enabled: e.target.checked })
-                            }
+                            onChange={(e) => updateSkill(activeSkill.id, { enabled: e.target.checked })}
                           />
-                          Skill Enabled
+                          Enabled
                         </label>
                         <div style={{ display: 'flex', gap: 6 }}>
                           <button
@@ -396,96 +367,78 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             }}
                           >
                             <Download size={12} />
-                            Export .md
+                            Export
                           </button>
                           <button
                             type="button"
-                            className="btn"
+                            className="btn btn-ghost"
                             style={{ color: 'var(--danger)' }}
-                            onClick={() => {
+                            onClick={() =>
                               onChangeState((prev) => ({
                                 ...prev,
                                 skills: prev.skills.filter((x) => x.id !== activeSkill.id),
-                              }));
-                            }}
+                              }))
+                            }
                           >
                             <Trash2 size={12} />
                           </button>
                         </div>
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px', gap: 8 }}>
-                        <div>
-                          <div className="micro-label" style={{ marginBottom: 4 }}>Name</div>
-                          <input
-                            className="input"
-                            value={activeSkill.name}
-                            onChange={(e) => updateSkill(activeSkill.id, { name: e.target.value })}
-                          />
-                        </div>
-                        <div>
-                          <div className="micro-label" style={{ marginBottom: 4 }}>Category</div>
-                          <input
-                            className="input"
-                            value={activeSkill.category}
-                            onChange={(e) =>
-                              updateSkill(activeSkill.id, { category: e.target.value })
-                            }
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <div className="micro-label" style={{ marginBottom: 4 }}>Description</div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 120px', gap: 8 }}>
                         <input
                           className="input"
-                          value={activeSkill.description}
-                          onChange={(e) =>
-                            updateSkill(activeSkill.id, { description: e.target.value })
-                          }
+                          value={activeSkill.name}
+                          onChange={(e) => updateSkill(activeSkill.id, { name: e.target.value })}
+                          placeholder="Skill name"
+                        />
+                        <input
+                          className="input"
+                          value={activeSkill.category}
+                          onChange={(e) => updateSkill(activeSkill.id, { category: e.target.value })}
+                          placeholder="Category"
                         />
                       </div>
 
-                      <div>
-                        <div className="micro-label" style={{ marginBottom: 4 }}>
-                          Skill Instructions (Markdown injected into agent system prompt)
-                        </div>
-                        <textarea
-                          className="textarea mono"
-                          rows={9}
-                          style={{ fontSize: '0.78rem' }}
-                          value={activeSkill.instructions}
-                          onChange={(e) =>
-                            updateSkill(activeSkill.id, { instructions: e.target.value })
-                          }
-                        />
-                      </div>
+                      <input
+                        className="input"
+                        value={activeSkill.description}
+                        onChange={(e) => updateSkill(activeSkill.id, { description: e.target.value })}
+                        placeholder="Short description"
+                      />
+
+                      <textarea
+                        className="textarea mono"
+                        rows={9}
+                        style={{ fontSize: '0.78rem' }}
+                        value={activeSkill.instructions}
+                        onChange={(e) => updateSkill(activeSkill.id, { instructions: e.target.value })}
+                      />
                     </div>
                   )}
                 </div>
               </div>
             )}
 
-            {/* 2. PROFILE & KEYS TAB */}
+            {/* PROFILE */}
             {tab === 'profile' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: '1rem' }}>Profile & API Keys Vault</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>Profile &amp; API Keys</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Zero telemetry, zero server storage. Your keys live only on this machine and can be transported via encrypted bundles.
+                      Stored strictly on your computer. Nothing is uploaded anywhere.
                     </div>
                   </div>
                   <button type="button" className="btn" onClick={() => setShowKeys((v) => !v)}>
-                    {showKeys ? <EyeOff size={13} /> : <Eye size={13} />}
-                    {showKeys ? 'Hide Keys' : 'Reveal Keys'}
+                    {showKeys ? <EyeOff size={12} /> : <Eye size={12} />}
+                    {showKeys ? 'Hide' : 'Reveal'}
                   </button>
                 </div>
 
-                {/* Identity */}
-                <div className="panel" style={{ padding: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                <div className="surface" style={{ padding: 14, display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                   <div>
-                    <div className="micro-label" style={{ marginBottom: 4 }}>Display Name</div>
+                    <div className="label-quiet" style={{ marginBottom: 4 }}>Name</div>
                     <input
                       className="input"
                       value={state.profile.displayName}
@@ -498,7 +451,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     />
                   </div>
                   <div>
-                    <div className="micro-label" style={{ marginBottom: 4 }}>Handle</div>
+                    <div className="label-quiet" style={{ marginBottom: 4 }}>Handle</div>
                     <input
                       className="input mono"
                       value={state.profile.handle}
@@ -512,18 +465,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   </div>
                 </div>
 
-                {/* Cloud BYOK Keys */}
-                <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div className="micro-label">Cloud Provider API Keys (BYOK)</div>
+                <div className="surface" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="label-quiet">API Keys</div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                     {(
                       [
-                        ['openai', 'OpenAI API Key'],
-                        ['anthropic', 'Anthropic API Key'],
-                        ['gemini', 'Google Gemini API Key'],
-                        ['openrouter', 'OpenRouter API Key'],
-                        ['groq', 'Groq API Key'],
-                        ['custom', 'Custom Endpoint Key'],
+                        ['openai', 'OpenAI'],
+                        ['anthropic', 'Anthropic'],
+                        ['gemini', 'Google Gemini'],
+                        ['openrouter', 'OpenRouter'],
+                        ['groq', 'Groq'],
+                        ['custom', 'Custom'],
                       ] as const
                     ).map(([k, label]) => (
                       <div key={k}>
@@ -534,7 +486,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           type={showKeys ? 'text' : 'password'}
                           className="input mono"
                           style={{ fontSize: '0.78rem' }}
-                          placeholder={`Paste ${label}...`}
+                          placeholder={`${label} key...`}
                           value={state.profile.apiKeys[k]}
                           onChange={(e) =>
                             onChangeState((p) => ({
@@ -553,7 +505,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                     <div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: 4 }}>
-                        Custom OpenAI-Compatible Base URL
+                        Custom Base URL
                       </div>
                       <input
                         className="input mono"
@@ -596,17 +548,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }))
                       }
                     />
-                    Inject API keys into OpenCode / CLI agent terminal environment automatically
+                    Pass API keys to OpenCode &amp; CLI terminals automatically
                   </label>
                 </div>
 
-                {/* Local Models */}
-                <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div className="micro-label">Local AI Engines</div>
+                <div className="surface" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="label-quiet">Local Models</div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, alignItems: 'end' }}>
                     <div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: 4 }}>
-                        Ollama Endpoint
+                        Ollama URL
                       </div>
                       <input
                         className="input mono"
@@ -620,14 +571,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       />
                     </div>
                     <button type="button" className="btn" onClick={() => void testLocalConnection('ollama')}>
-                      Test Ollama
+                      Test
                     </button>
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr auto', gap: 8, alignItems: 'end' }}>
                     <div>
                       <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)', marginBottom: 4 }}>
-                        LM Studio Endpoint
+                        LM Studio URL
                       </div>
                       <input
                         className="input mono"
@@ -641,33 +592,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       />
                     </div>
                     <button type="button" className="btn" onClick={() => void testLocalConnection('lmstudio')}>
-                      Test LM Studio
+                      Test
                     </button>
                   </div>
 
-                  {localTestStatus && (
-                    <div style={{ fontSize: '0.76rem', color: 'var(--accent)' }}>{localTestStatus}</div>
-                  )}
+                  {localTestStatus && <div style={{ fontSize: '0.75rem' }}>{localTestStatus}</div>}
                 </div>
 
-                {/* Transport Keys & Config Bundle */}
-                <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div className="micro-label">Transport API Keys & Workspace Setup</div>
+                <div className="surface" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="label-quiet">Transport Keys &amp; Settings</div>
                   <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)' }}>
-                    Export your keys, skills, MCP servers, and styles as a portable `.vein.json` file (optionally encrypted with AES-256-GCM).
+                    Export or restore your keys, skills, MCPs, and styles as a local file (AES-256 encrypted if you add a passphrase).
                   </div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
                     <input
                       type="password"
                       className="input"
-                      style={{ flex: 1, minWidth: 200 }}
-                      placeholder="Optional passphrase for AES-256 encryption..."
+                      style={{ flex: 1, minWidth: 180 }}
+                      placeholder="Optional encryption passphrase..."
                       value={bundlePassphrase}
                       onChange={(e) => setBundlePassphrase(e.target.value)}
                     />
-                    <button type="button" className="btn btn-accent" onClick={() => void handleExportBundle()}>
-                      <Download size={13} />
-                      Export Bundle
+                    <button type="button" className="btn btn-primary" onClick={() => void handleExportBundle()}>
+                      <Download size={12} />
+                      Export
                     </button>
                     <input
                       ref={importFileRef}
@@ -680,40 +628,34 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         e.target.value = '';
                       }}
                     />
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => importFileRef.current?.click()}
-                    >
-                      <Upload size={13} />
-                      Import Bundle
+                    <button type="button" className="btn" onClick={() => importFileRef.current?.click()}>
+                      <Upload size={12} />
+                      Import
                     </button>
                   </div>
-                  {bundleStatus && (
-                    <div style={{ fontSize: '0.75rem', color: 'var(--accent)' }}>{bundleStatus}</div>
-                  )}
+                  {bundleStatus && <div style={{ fontSize: '0.75rem' }}>{bundleStatus}</div>}
                 </div>
               </div>
             )}
 
-            {/* 3. STYLES TAB */}
+            {/* STYLES */}
             {tab === 'styles' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '1rem' }}>Styles & Aesthetics</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>Styles</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Switch between Stark Noir, Editorial Paper & Ink, Monochrome Glass, Bloodline, and fine-tune edges & borders.
+                    Switch themes, corner roundness, and typography.
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
                   {THEME_PRESETS.map((preset) => {
                     const selected = state.styles.themeId === preset.id;
                     return (
                       <button
                         key={preset.id}
                         type="button"
-                        className={`mode-card ${selected ? 'selected' : ''}`}
+                        className={`choice-card ${selected ? 'selected' : ''}`}
                         onClick={() =>
                           onChangeState((p) => ({
                             ...p,
@@ -722,14 +664,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{preset.name}</span>
+                          <span style={{ fontWeight: 600, fontSize: '0.84rem' }}>{preset.name}</span>
                           <div style={{ display: 'flex', gap: 4 }}>
                             {preset.swatches.map((hex, i) => (
                               <span
                                 key={i}
                                 style={{
-                                  width: 13,
-                                  height: 13,
+                                  width: 11,
+                                  height: 11,
                                   borderRadius: '50%',
                                   background: hex,
                                   border: '1px solid rgba(128,128,128,0.4)',
@@ -738,7 +680,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                             ))}
                           </div>
                         </div>
-                        <div style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>
+                        <div style={{ fontSize: '0.73rem', color: 'var(--text-secondary)' }}>
                           {preset.tagline}
                         </div>
                       </button>
@@ -746,9 +688,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   })}
                 </div>
 
-                <div className="panel" style={{ padding: 14, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12 }}>
+                <div className="surface" style={{ padding: 14, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
                   <div>
-                    <div className="micro-label" style={{ marginBottom: 5 }}>Edge Roundness</div>
+                    <div className="label-quiet" style={{ marginBottom: 4 }}>Roundness</div>
                     <select
                       className="select"
                       value={state.styles.radius}
@@ -762,36 +704,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }))
                       }
                     >
-                      <option value="sharp">Sharp (6px)</option>
-                      <option value="minimal">Minimal (14px)</option>
-                      <option value="soft">Soft (20px)</option>
-                      <option value="pill">Super Pill (26px)</option>
+                      <option value="sharp">Crisp (6px)</option>
+                      <option value="minimal">Minimal (11px)</option>
+                      <option value="soft">Soft (15px)</option>
+                      <option value="pill">Pill (18px)</option>
                     </select>
                   </div>
 
                   <div>
-                    <div className="micro-label" style={{ marginBottom: 5 }}>Border Thinness</div>
-                    <select
-                      className="select"
-                      value={state.styles.borderWeight}
-                      onChange={(e) =>
-                        onChangeState((p) => ({
-                          ...p,
-                          styles: {
-                            ...p.styles,
-                            borderWeight: e.target.value as VeinAppState['styles']['borderWeight'],
-                          },
-                        }))
-                      }
-                    >
-                      <option value="whisper">Whisper (0.5px)</option>
-                      <option value="hairline">Hairline (1px)</option>
-                      <option value="crisp">Crisp (1.5px)</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <div className="micro-label" style={{ marginBottom: 5 }}>Spacing Density</div>
+                    <div className="label-quiet" style={{ marginBottom: 4 }}>Density</div>
                     <select
                       className="select"
                       value={state.styles.density}
@@ -807,12 +728,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     >
                       <option value="compact">Compact</option>
                       <option value="balanced">Balanced</option>
-                      <option value="airy">Airy Editorial</option>
+                      <option value="airy">Airy</option>
                     </select>
                   </div>
 
                   <div>
-                    <div className="micro-label" style={{ marginBottom: 5 }}>Typography</div>
+                    <div className="label-quiet" style={{ marginBottom: 4 }}>Font</div>
                     <select
                       className="select"
                       value={state.styles.fontFamily}
@@ -826,161 +747,78 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }))
                       }
                     >
-                      <option value="instrument">Instrument Sans (Clean)</option>
-                      <option value="space">Space Grotesk (Editorial)</option>
-                      <option value="mono">JetBrains Mono (Terminal)</option>
+                      <option value="instrument">Inter (Clean)</option>
+                      <option value="mono">JetBrains Mono</option>
+                      <option value="space">Instrument Serif</option>
                     </select>
                   </div>
-
-                  <div>
-                    <div className="micro-label" style={{ marginBottom: 5 }}>
-                      Text Scale ({Math.round(state.styles.fontScale * 100)}%)
-                    </div>
-                    <input
-                      type="range"
-                      min={0.85}
-                      max={1.2}
-                      step={0.05}
-                      value={state.styles.fontScale}
-                      onChange={(e) =>
-                        onChangeState((p) => ({
-                          ...p,
-                          styles: { ...p.styles, fontScale: Number(e.target.value) },
-                        }))
-                      }
-                      style={{ width: '100%' }}
-                    />
-                  </div>
-
-                  <div>
-                    <div className="micro-label" style={{ marginBottom: 5 }}>Custom Accent</div>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      <input
-                        type="color"
-                        value={state.styles.customAccent || '#e11d48'}
-                        onChange={(e) =>
-                          onChangeState((p) => ({
-                            ...p,
-                            styles: { ...p.styles, customAccent: e.target.value },
-                          }))
-                        }
-                        style={{
-                          width: 44,
-                          height: 34,
-                          borderRadius: 'var(--radius-sm)',
-                          border: 'var(--border-w) solid var(--border-color)',
-                          background: 'var(--bg-input)',
-                        }}
-                      />
-                      {state.styles.customAccent && (
-                        <button
-                          type="button"
-                          className="btn"
-                          onClick={() =>
-                            onChangeState((p) => ({
-                              ...p,
-                              styles: { ...p.styles, customAccent: '' },
-                            }))
-                          }
-                        >
-                          Reset
-                        </button>
-                      )}
-                    </div>
-                  </div>
                 </div>
-
-                <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.82rem', cursor: 'pointer' }}>
-                  <input
-                    type="checkbox"
-                    checked={state.styles.glassBlur}
-                    onChange={(e) =>
-                      onChangeState((p) => ({
-                        ...p,
-                        styles: { ...p.styles, glassBlur: e.target.checked },
-                      }))
-                    }
-                  />
-                  Enable frosted glass backdrop blur on panes
-                </label>
               </div>
             )}
 
-            {/* 4. MCPS TAB */}
+            {/* MCPS */}
             {tab === 'mcps' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: '1rem' }}>MCP Servers</div>
+                    <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>MCP Servers</div>
                     <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                      Connect stdio or HTTP Model Context Protocol servers so agents can discover and invoke local tools.
+                      Connect stdio or HTTP Model Context Protocol tool servers.
                     </div>
                   </div>
-                  <button type="button" className="btn btn-accent" onClick={() => addMcp()}>
-                    <Plus size={13} />
-                    Add MCP
+                  <button type="button" className="btn btn-primary" onClick={addMcp}>
+                    <Plus size={12} />
+                    Add Server
                   </button>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '210px 1fr', gap: 12 }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '190px 1fr', gap: 12 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     {state.mcps.map((m) => (
                       <button
                         key={m.id}
                         type="button"
                         onClick={() => setSelectedMcpId(m.id)}
-                        className="panel"
-                        style={{
-                          textAlign: 'left',
-                          padding: '9px 11px',
-                          cursor: 'pointer',
-                          borderColor:
-                            activeMcp?.id === m.id ? 'var(--accent)' : 'var(--border-color)',
-                          background:
-                            activeMcp?.id === m.id ? 'var(--accent-soft)' : 'var(--bg-surface)',
-                          color: 'var(--text-primary)',
-                        }}
+                        className={`choice-card ${activeMcp?.id === m.id ? 'selected' : ''}`}
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <span style={{ fontWeight: 600, fontSize: '0.8rem' }}>{m.name}</span>
+                          <span style={{ fontWeight: 500, fontSize: '0.8rem' }}>{m.name}</span>
                           <span
                             className="agent-dot"
-                            style={{ background: m.enabled ? 'var(--accent)' : 'var(--text-muted)' }}
+                            style={{ background: m.enabled ? 'var(--text-primary)' : 'var(--text-muted)' }}
                           />
                         </div>
-                        <div className="micro-label" style={{ fontSize: '0.58rem', marginTop: 3 }}>
+                        <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>
                           {m.transport} · {m.discoveredTools.length} tools
-                        </div>
+                        </span>
                       </button>
                     ))}
                   </div>
 
                   {activeMcp && (
-                    <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div className="surface" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.8rem', cursor: 'pointer' }}>
                           <input
                             type="checkbox"
                             checked={activeMcp.enabled}
-                            onChange={(e) =>
-                              updateMcp(activeMcp.id, { enabled: e.target.checked })
-                            }
+                            onChange={(e) => updateMcp(activeMcp.id, { enabled: e.target.checked })}
                           />
-                          Server Enabled
+                          Enabled
                         </label>
                         <div style={{ display: 'flex', gap: 6 }}>
                           <button
                             type="button"
-                            className="btn btn-accent"
+                            className="btn btn-primary"
                             disabled={testingMcp}
                             onClick={() => void inspectMcpTools(activeMcp)}
                           >
                             <RefreshCw size={12} />
-                            {testingMcp ? 'Connecting...' : 'Test & List Tools'}
+                            {testingMcp ? 'Checking…' : 'Test & List Tools'}
                           </button>
                           <button
                             type="button"
-                            className="btn"
+                            className="btn btn-ghost"
                             style={{ color: 'var(--danger)' }}
                             onClick={() =>
                               onChangeState((p) => ({
@@ -994,78 +832,62 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         </div>
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 140px', gap: 8 }}>
-                        <div>
-                          <div className="micro-label" style={{ marginBottom: 4 }}>Server Name</div>
-                          <input
-                            className="input"
-                            value={activeMcp.name}
-                            onChange={(e) => updateMcp(activeMcp.id, { name: e.target.value })}
-                          />
-                        </div>
-                        <div>
-                          <div className="micro-label" style={{ marginBottom: 4 }}>Transport</div>
-                          <select
-                            className="select"
-                            value={activeMcp.transport}
-                            onChange={(e) =>
-                              updateMcp(activeMcp.id, {
-                                transport: e.target.value as 'stdio' | 'http',
-                              })
-                            }
-                          >
-                            <option value="stdio">stdio</option>
-                            <option value="http">HTTP JSON-RPC</option>
-                          </select>
-                        </div>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 130px', gap: 8 }}>
+                        <input
+                          className="input"
+                          value={activeMcp.name}
+                          onChange={(e) => updateMcp(activeMcp.id, { name: e.target.value })}
+                          placeholder="Name"
+                        />
+                        <select
+                          className="select"
+                          value={activeMcp.transport}
+                          onChange={(e) =>
+                            updateMcp(activeMcp.id, { transport: e.target.value as 'stdio' | 'http' })
+                          }
+                        >
+                          <option value="stdio">stdio</option>
+                          <option value="http">HTTP</option>
+                        </select>
                       </div>
 
                       {activeMcp.transport === 'stdio' ? (
-                        <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: 8 }}>
-                          <div>
-                            <div className="micro-label" style={{ marginBottom: 4 }}>Command</div>
-                            <input
-                              className="input mono"
-                              value={activeMcp.command}
-                              onChange={(e) => updateMcp(activeMcp.id, { command: e.target.value })}
-                            />
-                          </div>
-                          <div>
-                            <div className="micro-label" style={{ marginBottom: 4 }}>Arguments (space-separated)</div>
-                            <input
-                              className="input mono"
-                              value={activeMcp.args.join(' ')}
-                              onChange={(e) =>
-                                updateMcp(activeMcp.id, {
-                                  args: e.target.value.trim() ? e.target.value.trim().split(/\s+/) : [],
-                                })
-                              }
-                            />
-                          </div>
-                        </div>
-                      ) : (
-                        <div>
-                          <div className="micro-label" style={{ marginBottom: 4 }}>Server Endpoint URL</div>
+                        <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: 8 }}>
                           <input
                             className="input mono"
-                            value={activeMcp.url}
-                            onChange={(e) => updateMcp(activeMcp.id, { url: e.target.value })}
-                            placeholder="http://127.0.0.1:3000/mcp"
+                            value={activeMcp.command}
+                            onChange={(e) => updateMcp(activeMcp.id, { command: e.target.value })}
+                            placeholder="Command"
+                          />
+                          <input
+                            className="input mono"
+                            value={activeMcp.args.join(' ')}
+                            onChange={(e) =>
+                              updateMcp(activeMcp.id, {
+                                args: e.target.value.trim() ? e.target.value.trim().split(/\s+/) : [],
+                              })
+                            }
+                            placeholder="Args"
                           />
                         </div>
+                      ) : (
+                        <input
+                          className="input mono"
+                          value={activeMcp.url}
+                          onChange={(e) => updateMcp(activeMcp.id, { url: e.target.value })}
+                          placeholder="http://127.0.0.1:3000/mcp"
+                        />
                       )}
 
                       {activeMcp.lastError && (
-                        <div style={{ fontSize: '0.75rem', color: 'var(--danger)' }}>
-                          {activeMcp.lastError}
-                        </div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--danger)' }}>{activeMcp.lastError}</div>
                       )}
 
                       {activeMcp.discoveredTools.length > 0 && (
                         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                          <div className="micro-label" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-                            <CheckCircle2 size={12} style={{ color: 'var(--accent)' }} />
-                            Discovered Tools ({activeMcp.discoveredTools.length})
+                          <div className="label-quiet" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                            <CheckCircle2 size={11} />
+                            Tools ({activeMcp.discoveredTools.length})
                           </div>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                             {activeMcp.discoveredTools.map((t) => (
@@ -1082,18 +904,18 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               </div>
             )}
 
-            {/* 5. AI & AGENTS TAB */}
+            {/* AI */}
             {tab === 'ai' && (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: '1rem' }}>AI Defaults & Agent Personas</div>
+                  <div style={{ fontWeight: 600, fontSize: '0.96rem' }}>AI Defaults &amp; Presets</div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
-                    Global instructions, model parameters, swarm awareness rules, and reusable agent templates.
+                    Global behavior, shared activity rules, and saved chat presets.
                   </div>
                 </div>
 
-                <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <div className="micro-label">Global Custom Instructions</div>
+                <div className="surface" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="label-quiet">Global Instructions</div>
                   <textarea
                     className="textarea"
                     rows={3}
@@ -1108,7 +930,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
                     <div>
-                      <div className="micro-label" style={{ marginBottom: 4 }}>
+                      <div className="label-quiet" style={{ marginBottom: 4 }}>
                         Temperature ({state.ai.temperature})
                       </div>
                       <input
@@ -1127,7 +949,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       />
                     </div>
                     <div>
-                      <div className="micro-label" style={{ marginBottom: 4 }}>Max Tokens</div>
+                      <div className="label-quiet" style={{ marginBottom: 4 }}>Max Tokens</div>
                       <input
                         type="number"
                         className="input mono"
@@ -1141,7 +963,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                       />
                     </div>
                     <div>
-                      <div className="micro-label" style={{ marginBottom: 4 }}>Peer Events Depth</div>
+                      <div className="label-quiet" style={{ marginBottom: 4 }}>Activity Context</div>
                       <input
                         type="number"
                         className="input mono"
@@ -1158,7 +980,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: 18, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.8rem', cursor: 'pointer' }}>
                       <input
                         type="checkbox"
@@ -1170,7 +992,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           }))
                         }
                       />
-                      Auto-share OpenCode terminal summary with peer agents
+                      Auto-share OpenCode output with open chats
                     </label>
                     <label style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: '0.8rem', cursor: 'pointer' }}>
                       <input
@@ -1183,80 +1005,59 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                           }))
                         }
                       />
-                      Auto-run MCP tool calls without confirmation
+                      Auto-run MCP tools without asking
                     </label>
                   </div>
                 </div>
 
-                {/* Personas Editor */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <div className="micro-label">Saved Summon Personas</div>
+                  <div className="label-quiet">Saved Presets</div>
                   <button type="button" className="btn" onClick={addPersona}>
                     <Plus size={12} />
-                    New Persona
+                    New Preset
                   </button>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: 12 }}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '190px 1fr', gap: 12 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     {state.ai.personas.map((p) => (
                       <button
                         key={p.id}
                         type="button"
                         onClick={() => setSelectedPersonaId(p.id)}
-                        className="panel"
-                        style={{
-                          textAlign: 'left',
-                          padding: '8px 10px',
-                          cursor: 'pointer',
-                          borderColor:
-                            activePersona?.id === p.id ? 'var(--accent)' : 'var(--border-color)',
-                          background:
-                            activePersona?.id === p.id ? 'var(--accent-soft)' : 'var(--bg-surface)',
-                          color: 'var(--text-primary)',
-                        }}
+                        className={`choice-card ${activePersona?.id === p.id ? 'selected' : ''}`}
                       >
-                        <div style={{ fontWeight: 600, fontSize: '0.8rem' }}>{p.name}</div>
-                        <div className="micro-label" style={{ fontSize: '0.58rem' }}>{p.role}</div>
+                        <div style={{ fontWeight: 500, fontSize: '0.8rem' }}>{p.name}</div>
+                        <div style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{p.role}</div>
                       </button>
                     ))}
                   </div>
 
                   {activePersona && (
-                    <div className="panel" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 9 }}>
+                    <div className="surface" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 8 }}>
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                        <div>
-                          <div className="micro-label" style={{ marginBottom: 4 }}>Name</div>
-                          <input
-                            className="input"
-                            value={activePersona.name}
-                            onChange={(e) =>
-                              updatePersona(activePersona.id, { name: e.target.value })
-                            }
-                          />
-                        </div>
-                        <div>
-                          <div className="micro-label" style={{ marginBottom: 4 }}>Default Role</div>
-                          <input
-                            className="input"
-                            value={activePersona.role}
-                            onChange={(e) =>
-                              updatePersona(activePersona.id, { role: e.target.value })
-                            }
-                          />
-                        </div>
-                      </div>
-                      <div>
-                        <div className="micro-label" style={{ marginBottom: 4 }}>Default System Prompt</div>
-                        <textarea
-                          className="textarea"
-                          rows={4}
-                          value={activePersona.systemPrompt}
-                          onChange={(e) =>
-                            updatePersona(activePersona.id, { systemPrompt: e.target.value })
-                          }
+                        <input
+                          className="input"
+                          value={activePersona.name}
+                          onChange={(e) => updatePersona(activePersona.id, { name: e.target.value })}
+                          placeholder="Name"
+                        />
+                        <input
+                          className="input"
+                          value={activePersona.role}
+                          onChange={(e) => updatePersona(activePersona.id, { role: e.target.value })}
+                          placeholder="Role"
                         />
                       </div>
+                      <textarea
+                        className="textarea"
+                        rows={4}
+                        value={activePersona.systemPrompt}
+                        onChange={(e) =>
+                          updatePersona(activePersona.id, { systemPrompt: e.target.value })
+                        }
+                        placeholder="Default instructions..."
+                      />
                     </div>
                   )}
                 </div>

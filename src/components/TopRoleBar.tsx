@@ -1,13 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Plus,
-  Settings,
-  Columns2,
-  Activity,
-  Pencil,
-  X,
-  ChevronDown,
-} from 'lucide-react';
+import { Plus, Settings, Columns2, Activity, Pencil, X, ChevronDown } from 'lucide-react';
 import { AgentInstance, WorkspaceConfig } from '../types/vein';
 
 interface TopRoleBarProps {
@@ -63,20 +55,16 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
     <header className="top-bar">
       <button
         type="button"
-        className="brand-mark"
+        className="ws-switch"
         onClick={onSwitchWorkspace}
         title="Switch workspace or folders"
       >
-        <span className="synod-mark" style={{ width: 20, height: 20, fontSize: '0.62rem' }}>
-          &lt;&gt;
-        </span>
-        <span style={{ fontWeight: 700, fontSize: '0.78rem', letterSpacing: '0.08em' }}>VEIN</span>
-        <span style={{ color: 'var(--text-muted)' }}>/</span>
-        <span style={{ fontSize: '0.74rem', color: 'var(--text-secondary)' }}>{workspace.name}</span>
+        <span className="blood-dot" />
+        <span>{workspace.name}</span>
         <ChevronDown size={12} style={{ color: 'var(--text-muted)' }} />
       </button>
 
-      {/* Active Agents + Roles Bar */}
+      {/* Open Agents + Roles Bar */}
       <div className="role-strip">
         {agents.map((agent) => {
           const isFocused = agent.id === focusedAgentId;
@@ -89,7 +77,7 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
           return (
             <div
               key={agent.id}
-              className={`agent-pill ${isFocused || isPinned ? 'active' : ''}`}
+              className={`agent-tab ${isFocused || isPinned ? 'active' : ''}`}
               onClick={() => onSelectAgent(agent.id)}
               title="Double-click name or click role to edit"
             >
@@ -99,9 +87,11 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
                   background:
                     agent.status === 'error'
                       ? 'var(--danger)'
-                      : isFocused || isPinned
-                        ? 'var(--text-primary)'
-                        : 'var(--text-muted)',
+                      : isBusy
+                        ? 'var(--blood)'
+                        : isFocused || isPinned
+                          ? 'var(--text-primary)'
+                          : 'var(--text-muted)',
                 }}
               />
 
@@ -120,7 +110,7 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
                 />
               ) : (
                 <span
-                  style={{ fontSize: '0.76rem', fontWeight: 600 }}
+                  style={{ fontSize: '0.78rem', fontWeight: 500 }}
                   onDoubleClick={(e) => {
                     e.stopPropagation();
                     setEditingField({ id: agent.id, field: 'name', value: agent.name });
@@ -134,7 +124,7 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
                 <input
                   autoFocus
                   className="inline-edit-input"
-                  style={{ width: 82, fontSize: '0.66rem' }}
+                  style={{ width: 76, fontSize: '0.68rem' }}
                   value={editingField.value}
                   onClick={(e) => e.stopPropagation()}
                   onChange={(e) => setEditingField({ ...editingField, value: e.target.value })}
@@ -146,7 +136,7 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
                 />
               ) : (
                 <span
-                  className="agent-role-badge"
+                  className="agent-role-tag"
                   onClick={(e) => {
                     e.stopPropagation();
                     setEditingField({ id: agent.id, field: 'role', value: agent.role });
@@ -156,91 +146,106 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
                 </span>
               )}
 
-              <button
-                type="button"
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  color: 'var(--text-muted)',
-                  cursor: 'pointer',
-                  padding: 1,
-                  display: 'inline-flex',
-                }}
-                title="Rename agent"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setEditingField({ id: agent.id, field: 'name', value: agent.name });
-                }}
-              >
-                <Pencil size={11} />
-              </button>
+              <span className="agent-tab-actions">
+                <button
+                  type="button"
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    color: 'inherit',
+                    cursor: 'pointer',
+                    padding: 2,
+                    display: 'inline-flex',
+                  }}
+                  title="Rename"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEditingField({ id: agent.id, field: 'name', value: agent.name });
+                  }}
+                >
+                  <Pencil size={10} />
+                </button>
 
-              <button
-                type="button"
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  color: isPinned ? 'var(--text-primary)' : 'var(--text-muted)',
-                  cursor: 'pointer',
-                  padding: 1,
-                  display: 'inline-flex',
-                }}
-                title={isPinned ? 'Unpin' : 'Pin side-by-side'}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onTogglePin(agent.id);
-                }}
-              >
-                <Columns2 size={11} />
-              </button>
+                <button
+                  type="button"
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    color: isPinned ? 'var(--text-primary)' : 'inherit',
+                    cursor: 'pointer',
+                    padding: 2,
+                    display: 'inline-flex',
+                  }}
+                  title={isPinned ? 'Unpin' : 'Split side-by-side'}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onTogglePin(agent.id);
+                  }}
+                >
+                  <Columns2 size={11} />
+                </button>
 
-              <button
-                type="button"
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  color: 'var(--text-muted)',
-                  cursor: 'pointer',
-                  padding: 1,
-                  display: 'inline-flex',
-                }}
-                title="Close"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onCloseAgent(agent.id);
-                }}
-              >
-                <X size={11} />
-              </button>
+                <button
+                  type="button"
+                  style={{
+                    border: 'none',
+                    background: 'transparent',
+                    color: 'inherit',
+                    cursor: 'pointer',
+                    padding: 2,
+                    display: 'inline-flex',
+                  }}
+                  title="Close"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onCloseAgent(agent.id);
+                  }}
+                >
+                  <X size={11} />
+                </button>
+              </span>
             </div>
           );
         })}
 
-        <button type="button" className="btn btn-accent" style={{ padding: '5px 11px' }} onClick={onOpenSummon}>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ height: 30, padding: '0 9px', fontSize: '0.76rem' }}
+          onClick={onOpenSummon}
+        >
           <Plus size={13} />
-          SUMMON
+          New Chat
         </button>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      {/* Right utilities */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         <button
           type="button"
-          className={`btn ${showPeerRail ? 'btn-accent' : ''}`}
-          style={{ padding: '5px 10px' }}
+          className={`btn ${showPeerRail ? '' : 'btn-ghost'}`}
+          style={{
+            height: 30,
+            padding: '0 10px',
+            background: showPeerRail ? 'var(--bg-surface)' : 'transparent',
+            borderColor: showPeerRail ? 'var(--border-strong)' : 'transparent',
+            color: showPeerRail ? 'var(--text-primary)' : 'var(--text-secondary)',
+          }}
           onClick={onTogglePeerRail}
+          title="Toggle live shared activity"
         >
           <Activity size={13} />
-          peers
+          Activity
         </button>
 
         <button
           type="button"
-          className="btn"
-          style={{ padding: '5px 10px' }}
+          className="btn btn-ghost"
+          style={{ height: 30, padding: '0 10px' }}
           onClick={onOpenSettings}
         >
           <Settings size={13} />
-          settings
+          Settings
         </button>
       </div>
     </header>

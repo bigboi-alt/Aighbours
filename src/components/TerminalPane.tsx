@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Terminal as XTerm } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
-import { RotateCw, Share2, Terminal as TerminalIcon, Folder } from 'lucide-react';
+import { RotateCw, Share2, Folder } from 'lucide-react';
 import {
   AgentInstance,
   PeerActivityEvent,
@@ -49,9 +49,9 @@ export const TerminalPane: React.FC<TerminalPaneProps> = ({
     if (!el) return;
 
     const styles = getComputedStyle(document.documentElement);
-    const termBg = styles.getPropertyValue('--term-bg').trim() || '#07080a';
-    const termFg = styles.getPropertyValue('--term-fg').trim() || '#e5e7eb';
-    const accent = styles.getPropertyValue('--accent').trim() || '#34d399';
+    const termBg = styles.getPropertyValue('--term-bg').trim() || '#09090a';
+    const termFg = styles.getPropertyValue('--term-fg').trim() || '#eceae4';
+    const blood = styles.getPropertyValue('--blood').trim() || '#d92638';
 
     const term = new XTerm({
       cursorBlink: true,
@@ -60,7 +60,7 @@ export const TerminalPane: React.FC<TerminalPaneProps> = ({
       theme: {
         background: termBg,
         foreground: termFg,
-        cursor: accent,
+        cursor: blood,
       },
       allowProposedApi: true,
     });
@@ -117,7 +117,7 @@ export const TerminalPane: React.FC<TerminalPaneProps> = ({
       },
       onExit: () => {
         if (disposed) return;
-        term.writeln('\r\n\x1b[90m[VEIN] Process exited. Click Restart to relaunch.\x1b[0m');
+        term.writeln('\r\n\x1b[90m[exited — click restart]\x1b[0m');
         onUpdateAgent(agent.id, { status: 'idle', lastSummary: `${agent.cliCommand} exited` });
       },
     })
@@ -136,14 +136,14 @@ export const TerminalPane: React.FC<TerminalPaneProps> = ({
           agentName: agent.name,
           agentRole: agent.role,
           kind: 'terminal',
-          summary: `Started CLI session: ${agent.cliCommand}`,
+          summary: `Started ${agent.cliCommand}`,
         });
       })
       .catch((err) => {
         if (disposed) return;
         const msg = err instanceof Error ? err.message : String(err);
         setConnError(msg);
-        term.writeln(`\x1b[31m[VEIN PTY Error] ${msg}\x1b[0m`);
+        term.writeln(`\x1b[31m${msg}\x1b[0m`);
         onUpdateAgent(agent.id, { status: 'error', lastSummary: msg.slice(0, 90) });
       });
 
@@ -156,7 +156,7 @@ export const TerminalPane: React.FC<TerminalPaneProps> = ({
         fit.fit();
         ptyRef.current?.resize(term.cols, term.rows);
       } catch {
-        // ignore resize race
+        // ignore
       }
     });
     resizeObserver.observe(el);
@@ -180,14 +180,14 @@ export const TerminalPane: React.FC<TerminalPaneProps> = ({
       .filter(Boolean)
       .slice(-12)
       .join('\n');
-    const summary = lines ? lines.slice(-260) : `Terminal active (${agent.cliCommand})`;
+    const summary = lines ? lines.slice(-240) : `${agent.cliCommand} running`;
     onUpdateAgent(agent.id, { lastSummary: summary.replace(/\s+/g, ' ').slice(0, 120) });
     onPushPeerEvent({
       agentId: agent.id,
       agentName: agent.name,
       agentRole: agent.role,
       kind: 'terminal',
-      summary: `Terminal snapshot: ${summary.replace(/\s+/g, ' ').slice(0, 160)}`,
+      summary: summary.replace(/\s+/g, ' ').slice(0, 160),
       detail: lines,
     });
   };
@@ -199,25 +199,20 @@ export const TerminalPane: React.FC<TerminalPaneProps> = ({
     >
       <div className="pane-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <span
-            className={`agent-dot ${agent.status === 'running' ? 'pulse' : ''}`}
-            style={{ background: agent.accent || 'var(--accent)' }}
-          />
-          <TerminalIcon size={14} style={{ color: 'var(--accent)' }} />
-          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{agent.name}</span>
-          <span className="agent-role-badge">{agent.role}</span>
-          <span className="chip mono" style={{ fontSize: '0.68rem' }}>
+          <span style={{ fontWeight: 600, fontSize: '0.84rem' }}>{agent.name}</span>
+          <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>· {agent.role}</span>
+          <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>
             {agent.cliCommand}
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           {workspace.folders.length > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-              <Folder size={12} style={{ color: 'var(--text-muted)' }} />
+              <Folder size={11} style={{ color: 'var(--text-muted)' }} />
               <select
                 className="select"
-                style={{ width: 'auto', padding: '3px 8px', fontSize: '0.72rem' }}
+                style={{ width: 'auto', padding: '2px 7px', fontSize: '0.72rem' }}
                 value={selectedCwd}
                 onChange={(e) => {
                   setSelectedCwd(e.target.value);
@@ -235,22 +230,22 @@ export const TerminalPane: React.FC<TerminalPaneProps> = ({
 
           <button
             type="button"
-            className="btn"
-            style={{ padding: '4px 9px', fontSize: '0.72rem' }}
+            className="btn btn-ghost"
+            style={{ padding: '4px 8px', fontSize: '0.72rem' }}
             onClick={handleBroadcastSnapshot}
-            title="Share recent terminal output with all peer AI agents"
+            title="Share recent terminal output to shared activity"
           >
-            <Share2 size={12} />
-            Share to Peers
+            <Share2 size={11} />
+            Share
           </button>
 
           <button
             type="button"
-            className="btn btn-icon"
-            title="Restart CLI session"
+            className="btn btn-ghost btn-icon"
+            title="Restart"
             onClick={() => setRestartNonce((n) => n + 1)}
           >
-            <RotateCw size={13} />
+            <RotateCw size={12} />
           </button>
         </div>
       </div>
@@ -258,11 +253,10 @@ export const TerminalPane: React.FC<TerminalPaneProps> = ({
       {connError && (
         <div
           style={{
-            padding: '7px 13px',
+            padding: '6px 12px',
             fontSize: '0.74rem',
             color: 'var(--danger)',
             borderBottom: 'var(--border-w) solid var(--border-color)',
-            background: 'var(--bg-surface)',
           }}
         >
           {connError}

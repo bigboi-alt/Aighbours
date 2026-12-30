@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Activity, Send, Eye, Folder } from 'lucide-react';
+import { Send, Eye, Folder } from 'lucide-react';
 import { AgentInstance, PeerActivityEvent, WorkspaceConfig } from '../types/vein';
 
 interface PeerActivityRailProps {
@@ -27,28 +27,25 @@ export const PeerActivityRail: React.FC<PeerActivityRailProps> = ({
   };
 
   return (
-    <aside className="panel-elevated peer-rail">
+    <aside className="activity-drawer">
       <div
         style={{
-          padding: '11px 13px',
+          height: 38,
+          padding: '0 12px',
           borderBottom: 'var(--border-w) solid var(--border-color)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-          <Activity size={14} style={{ color: 'var(--accent)' }} />
-          <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>Peer Context Bus</span>
-        </div>
-        <span className="micro-label">{agents.length} ACTIVE</span>
+        <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>Shared Activity</span>
+        <span className="label-quiet">{agents.length} open</span>
       </div>
 
-      {/* Attached Folders Summary */}
       {workspace.folders.length > 0 && (
         <div
           style={{
-            padding: '8px 13px',
+            padding: '7px 12px',
             borderBottom: 'var(--border-w) solid var(--border-color)',
             display: 'flex',
             flexWrap: 'wrap',
@@ -64,19 +61,19 @@ export const PeerActivityRail: React.FC<PeerActivityRailProps> = ({
         </div>
       )}
 
-      {/* Live Roster */}
+      {/* What each open agent is doing */}
       <div
         style={{
-          padding: '10px 13px',
+          padding: '10px 12px',
           borderBottom: 'var(--border-w) solid var(--border-color)',
           display: 'flex',
           flexDirection: 'column',
           gap: 6,
         }}
       >
-        <div className="micro-label">What each agent is doing</div>
+        <div className="label-quiet">Agents</div>
         {agents.length === 0 ? (
-          <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>No agents summoned yet.</div>
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>None open.</div>
         ) : (
           agents.map((a) => (
             <button
@@ -88,7 +85,7 @@ export const PeerActivityRail: React.FC<PeerActivityRailProps> = ({
                 padding: '7px 9px',
                 borderRadius: 'var(--radius-sm)',
                 border: 'var(--border-w) solid var(--border-color)',
-                background: 'var(--bg-surface)',
+                background: 'var(--bg-app)',
                 color: 'var(--text-primary)',
                 cursor: 'pointer',
                 display: 'flex',
@@ -98,16 +95,10 @@ export const PeerActivityRail: React.FC<PeerActivityRailProps> = ({
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span
-                    className="agent-dot"
-                    style={{ background: a.accent || 'var(--accent)' }}
-                  />
                   <span style={{ fontSize: '0.78rem', fontWeight: 600 }}>{a.name}</span>
-                  <span className="micro-label" style={{ fontSize: '0.58rem' }}>
-                    {a.role}
-                  </span>
+                  <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)' }}>{a.role}</span>
                 </div>
-                <span className="micro-label" style={{ fontSize: '0.58rem', color: 'var(--accent)' }}>
+                <span className="label-quiet" style={{ fontSize: '0.62rem' }}>
                   {a.status}
                 </span>
               </div>
@@ -120,68 +111,74 @@ export const PeerActivityRail: React.FC<PeerActivityRailProps> = ({
                   textOverflow: 'ellipsis',
                 }}
               >
-                {a.lastSummary || (a.engineKind === 'cli' ? `Running ${a.cliCommand}` : 'Ready')}
+                {a.lastSummary || (a.engineKind === 'cli' ? a.cliCommand : 'Ready')}
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.65rem', color: 'var(--text-muted)' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  fontSize: '0.64rem',
+                  color: 'var(--text-muted)',
+                }}
+              >
                 <Eye size={10} />
-                {a.peerAwareness ? 'Can view peers' : 'Isolated'}
+                {a.peerAwareness ? 'Reads shared activity' : 'Private'}
               </div>
             </button>
           ))
         )}
       </div>
 
-      {/* Live Chronological Feed */}
+      {/* Live Timeline */}
       <div
         style={{
           flex: 1,
           minHeight: 0,
           overflowY: 'auto',
-          padding: '10px 13px',
+          padding: '10px 12px',
           display: 'flex',
           flexDirection: 'column',
           gap: 8,
         }}
       >
-        <div className="micro-label">Live Swarm Timeline</div>
+        <div className="label-quiet">Feed</div>
         {events.length === 0 ? (
-          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
-            No peer activity yet. Replies, opencode output, and handoffs log here.
+          <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', lineHeight: 1.5 }}>
+            Replies, terminal activity, and handoffs appear here so every agent stays in sync.
           </div>
         ) : (
           [...events].reverse().map((ev) => (
             <div
               key={ev.id}
               style={{
-                padding: '7px 9px',
-                borderRadius: 'var(--radius-sm)',
-                border: 'var(--border-w) solid var(--border-color)',
-                background: 'var(--bg-surface)',
-                fontSize: '0.74rem',
+                padding: '6px 0',
+                borderBottom: 'var(--border-w) solid var(--border-color)',
+                fontSize: '0.73rem',
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 3,
+                gap: 2,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontWeight: 600 }}>
+                <span style={{ fontWeight: 500 }}>
                   {ev.agentName}{' '}
                   <span style={{ color: 'var(--text-muted)', fontWeight: 400 }}>· {ev.agentRole}</span>
                 </span>
-                <span className="micro-label" style={{ fontSize: '0.58rem' }}>
+                <span className="label-quiet" style={{ fontSize: '0.6rem' }}>
                   {new Date(ev.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                 </span>
               </div>
-              <div style={{ color: 'var(--text-secondary)', lineHeight: 1.4 }}>{ev.summary}</div>
+              <div style={{ color: 'var(--text-secondary)', lineHeight: 1.42 }}>{ev.summary}</div>
             </div>
           ))
         )}
       </div>
 
-      {/* Broadcast Note to Shared Context */}
+      {/* Share note to all open agents */}
       <div
         style={{
-          padding: 10,
+          padding: 8,
           borderTop: 'var(--border-w) solid var(--border-color)',
           display: 'flex',
           gap: 6,
@@ -190,15 +187,15 @@ export const PeerActivityRail: React.FC<PeerActivityRailProps> = ({
         <input
           className="input"
           style={{ fontSize: '0.76rem', padding: '6px 9px' }}
-          placeholder="Broadcast directive to all agents..."
+          placeholder="Add shared note..."
           value={note}
           onChange={(e) => setNote(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter') submitNote();
           }}
         />
-        <button type="button" className="btn btn-accent btn-icon" onClick={submitNote} title="Broadcast">
-          <Send size={13} />
+        <button type="button" className="btn btn-icon" onClick={submitNote} title="Post note">
+          <Send size={12} />
         </button>
       </div>
     </aside>

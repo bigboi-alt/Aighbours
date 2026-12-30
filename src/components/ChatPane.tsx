@@ -4,7 +4,6 @@ import {
   Square,
   Eye,
   EyeOff,
-  Sparkles,
   Copy,
   Check,
   ArrowRightLeft,
@@ -89,7 +88,6 @@ const MessageContent: React.FC<{ content: string }> = ({ content }) => {
                 <span className="mono">{lang || 'code'}</span>
                 <button
                   type="button"
-                  className="btn-ghost"
                   style={{
                     border: 'none',
                     background: 'transparent',
@@ -199,12 +197,12 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
         agentName: agent.name,
         agentRole: agent.role,
         kind: 'mcp',
-        summary: `Called MCP ${serverCfg.name}.${call.tool}`,
+        summary: `Ran ${serverCfg.name}.${call.tool}`,
       });
       const sysMsg: ChatMessage = {
         id: crypto.randomUUID(),
         role: 'system',
-        content: `MCP Result [${serverCfg.name}.${call.tool}]:\n\`\`\`json\n${result.slice(0, 3000)}\n\`\`\``,
+        content: `Result [${serverCfg.name}.${call.tool}]:\n\`\`\`json\n${result.slice(0, 3000)}\n\`\`\``,
         timestamp: Date.now(),
       };
       onUpdateAgent(agent.id, { messages: [...agent.messages, sysMsg] });
@@ -212,7 +210,7 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
       const errMsg: ChatMessage = {
         id: crypto.randomUUID(),
         role: 'system',
-        content: `MCP error (${call.tool}): ${err instanceof Error ? err.message : String(err)}`,
+        content: `Tool error (${call.tool}): ${err instanceof Error ? err.message : String(err)}`,
         timestamp: Date.now(),
         error: true,
       };
@@ -251,7 +249,7 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
       agentName: agent.name,
       agentRole: agent.role,
       kind: 'message',
-      summary: `Prompted: "${text.slice(0, 80)}${text.length > 80 ? '…' : ''}"`,
+      summary: `"${text.slice(0, 80)}${text.length > 80 ? '…' : ''}"`,
     });
 
     const controller = new AbortController();
@@ -322,7 +320,7 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
     } catch (err) {
       const errText =
         err instanceof Error && err.name === 'AbortError'
-          ? 'Generation stopped by user.'
+          ? 'Stopped.'
           : err instanceof Error
             ? err.message
             : String(err);
@@ -343,7 +341,7 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
     if (!targetFolder) return;
     try {
       const entries = await listFolderEntries(targetFolder);
-      const snippet = `Folder snapshot (${targetFolder}):\n${entries.join('\n')}`;
+      const snippet = `Folder (${targetFolder}):\n${entries.join('\n')}`;
       setDraft((prev) => (prev ? `${prev}\n\n${snippet}` : snippet));
     } catch {
       // ignore
@@ -357,62 +355,52 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
       className={`agent-pane ${isFocused ? 'focused' : ''}`}
       onMouseDown={onFocus}
     >
-      {/* Pane Header */}
+      {/* Clean Pane Header */}
       <div className="pane-header">
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-          <span
-            className={`agent-dot ${isBusy ? 'pulse' : ''}`}
-            style={{ background: agent.accent || 'var(--accent)' }}
-          />
-          <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{agent.name}</span>
-          <span className="agent-role-badge">{agent.role}</span>
-          <span className="chip mono" style={{ fontSize: '0.67rem' }}>
-            {agent.engineKind === 'local'
-              ? `${agent.localProvider} · ${agent.model}`
-              : `${agent.apiProvider} · ${agent.model}`}
+          <span style={{ fontWeight: 600, fontSize: '0.84rem' }}>{agent.name}</span>
+          <span style={{ fontSize: '0.74rem', color: 'var(--text-muted)' }}>· {agent.role}</span>
+          <span className="mono" style={{ fontSize: '0.69rem', color: 'var(--text-muted)' }}>
+            {agent.model || agent.apiProvider}
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
           <button
             type="button"
-            className={`btn ${agent.peerAwareness ? 'btn-accent' : ''}`}
-            style={{ padding: '4px 9px', fontSize: '0.72rem' }}
+            className="btn btn-ghost"
+            style={{ padding: '4px 8px', fontSize: '0.72rem' }}
             onClick={() => onUpdateAgent(agent.id, { peerAwareness: !agent.peerAwareness })}
-            title="Toggle whether this agent sees peer agent activity"
+            title="Toggle whether this agent reads shared activity from other agents"
           >
             {agent.peerAwareness ? <Eye size={12} /> : <EyeOff size={12} />}
-            {agent.peerAwareness ? 'Peers ON' : 'Isolated'}
+            {agent.peerAwareness ? 'Shared' : 'Private'}
           </button>
 
           <button
             type="button"
-            className="btn btn-icon"
-            title="Clear chat history"
+            className="btn btn-ghost btn-icon"
+            title="Clear chat"
             onClick={() => onUpdateAgent(agent.id, { messages: [], status: 'idle' })}
           >
-            <Trash2 size={13} />
+            <Trash2 size={12} />
           </button>
         </div>
       </div>
 
-      {/* Equipped Skills Micro-Bar */}
+      {/* Subtle Skills Row */}
       {equippedSkills.length > 0 && (
         <div
           style={{
-            padding: '6px 13px',
+            padding: '5px 12px',
             borderBottom: 'var(--border-w) solid var(--border-color)',
             display: 'flex',
             alignItems: 'center',
             gap: 6,
             flexWrap: 'wrap',
-            background: 'var(--bg-surface)',
           }}
         >
-          <span className="micro-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <Sparkles size={10} />
-            Skills
-          </span>
+          <span className="label-quiet">Skills</span>
           {equippedSkills.map((s) => (
             <span key={s.id} className="chip" style={{ fontSize: '0.67rem', padding: '1px 7px' }}>
               {s.name}
@@ -427,22 +415,20 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
           <div
             style={{
               margin: 'auto',
-              maxWidth: 420,
+              maxWidth: 360,
               textAlign: 'center',
               display: 'flex',
               flexDirection: 'column',
-              gap: 10,
-              padding: 20,
+              gap: 6,
             }}
           >
-            <div className="micro-label">SUMMONED // {agent.role}</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 700 }} className="display-font">
+            <div className="serif" style={{ fontSize: '1.6rem', color: 'var(--text-primary)' }}>
               {agent.name}
             </div>
-            <div style={{ fontSize: '0.76rem', color: 'var(--text-secondary)', lineHeight: 1.55 }}>
+            <div style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', lineHeight: 1.5 }}>
               {agent.peerAwareness
-                ? 'peer awareness enabled — sees sibling agents and opencode output.'
-                : 'isolated mode — peer context disabled.'}
+                ? 'Can see OpenCode and sibling agent activity.'
+                : 'Running in private mode.'}
             </div>
           </div>
         ) : (
@@ -451,11 +437,11 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
               key={msg.id}
               className={`msg-row ${msg.role} ${msg.error ? 'error' : ''}`}
             >
-              <div className="micro-label" style={{ fontSize: '0.6rem' }}>
+              <div className="label-quiet" style={{ fontSize: '0.62rem' }}>
                 {msg.role === 'user'
                   ? profile.displayName || 'You'
                   : msg.role === 'system'
-                    ? 'System / MCP'
+                    ? 'Note'
                     : agent.name}
               </div>
               <div className="msg-bubble">
@@ -463,36 +449,36 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
                   <MessageContent content={msg.content} />
                 ) : (
                   <span style={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
-                    Thinking…
+                    …
                   </span>
                 )}
               </div>
 
               {msg.role === 'assistant' && msg.content && siblingAgents.length > 0 && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginTop: 2 }}>
                   <select
                     className="select"
-                    style={{ width: 'auto', padding: '2px 8px', fontSize: '0.7rem' }}
+                    style={{ width: 'auto', padding: '2px 7px', fontSize: '0.7rem' }}
                     value={handoffTarget || siblingAgents[0]?.id || ''}
                     onChange={(e) => setHandoffTarget(e.target.value)}
                   >
                     {siblingAgents.map((s) => (
                       <option key={s.id} value={s.id}>
-                        Send to {s.name} ({s.role})
+                        {s.name} ({s.role})
                       </option>
                     ))}
                   </select>
                   <button
                     type="button"
-                    className="btn"
-                    style={{ padding: '2px 8px', fontSize: '0.7rem' }}
+                    className="btn btn-ghost"
+                    style={{ padding: '2px 7px', fontSize: '0.7rem' }}
                     onClick={() => {
                       const target = handoffTarget || siblingAgents[0]?.id;
                       if (target) onHandoffToAgent(target, msg.content, agent);
                     }}
                   >
                     <ArrowRightLeft size={11} />
-                    Hand off
+                    Pass along
                   </button>
                 </div>
               )}
@@ -501,10 +487,10 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
         )}
 
         {pendingMcpCall && (
-          <div className="panel" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div className="surface" style={{ padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: '0.8rem', fontWeight: 600 }}>
-              <Wrench size={14} style={{ color: 'var(--accent)' }} />
-              MCP Tool Approval: {pendingMcpCall.server} → {pendingMcpCall.tool}
+              <Wrench size={13} />
+              Run tool: {pendingMcpCall.server} → {pendingMcpCall.tool}
             </div>
             <pre className="msg-pre" style={{ margin: 0 }}>
               {JSON.stringify(pendingMcpCall.arguments, null, 2)}
@@ -512,21 +498,17 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 type="button"
-                className="btn btn-accent"
+                className="btn btn-primary"
                 onClick={() => {
                   const c = pendingMcpCall;
                   setPendingMcpCall(null);
                   void executeMcp(c);
                 }}
               >
-                Run Tool
+                Allow
               </button>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setPendingMcpCall(null)}
-              >
-                Dismiss
+              <button type="button" className="btn" onClick={() => setPendingMcpCall(null)}>
+                Skip
               </button>
             </div>
           </div>
@@ -536,31 +518,25 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
 
       {/* Composer */}
       <div className="composer-wrap">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        {(agent.cwd || workspace.folders.length > 0) && (
           <div style={{ display: 'flex', gap: 6 }}>
-            {(agent.cwd || workspace.folders.length > 0) && (
-              <button
-                type="button"
-                className="btn"
-                style={{ padding: '3px 8px', fontSize: '0.7rem' }}
-                onClick={() => void handleAttachFolderTree()}
-                title="Insert workspace directory listing into prompt"
-              >
-                <FolderTree size={11} />
-                Attach Folder Tree
-              </button>
-            )}
+            <button
+              type="button"
+              className="btn btn-ghost"
+              style={{ padding: '2px 7px', fontSize: '0.7rem' }}
+              onClick={() => void handleAttachFolderTree()}
+            >
+              <FolderTree size={11} />
+              Attach files list
+            </button>
           </div>
-          <span className="micro-label" style={{ fontSize: '0.6rem' }}>
-            ENTER TO SEND · SHIFT+ENTER NEWLINE
-          </span>
-        </div>
+        )}
 
         <div className="composer-box">
           <textarea
             className="composer-input"
             rows={1}
-            placeholder={`Message ${agent.name} (${agent.role})...`}
+            placeholder={`Write to ${agent.name}...`}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
@@ -577,18 +553,18 @@ export const ChatPane: React.FC<ChatPaneProps> = ({
               style={{ borderColor: 'var(--danger)', color: 'var(--danger)' }}
               onClick={() => abortRef.current?.abort()}
             >
-              <Square size={13} />
+              <Square size={12} />
               Stop
             </button>
           ) : (
             <button
               type="button"
-              className="btn btn-accent"
+              className="btn btn-primary"
+              style={{ padding: '5px 11px' }}
               disabled={!draft.trim()}
               onClick={() => void handleSend()}
             >
-              <Send size={13} />
-              Send
+              <Send size={12} />
             </button>
           )}
         </div>

@@ -1,11 +1,11 @@
 import { THEME_PRESETS } from '../data/defaults';
 import { StyleSettings } from '../types/vein';
 
-const RADIUS_MAP: Record<StyleSettings['radius'], { main: string; card: string; pill: string }> = {
-  sharp: { main: '3px', card: '4px', pill: '4px' },
-  minimal: { main: '6px', card: '8px', pill: '8px' },
-  soft: { main: '10px', card: '12px', pill: '14px' },
-  pill: { main: '12px', card: '16px', pill: '999px' },
+const RADIUS_MAP: Record<StyleSettings['radius'], { sm: string; lg: string; pill: string }> = {
+  sharp: { sm: '5px', lg: '7px', pill: '7px' },
+  minimal: { sm: '8px', lg: '11px', pill: '999px' },
+  soft: { sm: '11px', lg: '15px', pill: '999px' },
+  pill: { sm: '14px', lg: '18px', pill: '999px' },
 };
 
 const BORDER_MAP: Record<StyleSettings['borderWeight'], string> = {
@@ -16,14 +16,14 @@ const BORDER_MAP: Record<StyleSettings['borderWeight'], string> = {
 
 const DENSITY_MAP: Record<StyleSettings['density'], { pad: string; gap: string }> = {
   compact: { pad: '8px', gap: '6px' },
-  balanced: { pad: '12px', gap: '10px' },
-  airy: { pad: '18px', gap: '14px' },
+  balanced: { pad: '10px', gap: '8px' },
+  airy: { pad: '14px', gap: '12px' },
 };
 
 const FONT_MAP: Record<StyleSettings['fontFamily'], string> = {
+  instrument: `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`,
+  space: `'Instrument Serif', Georgia, serif`,
   mono: `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace`,
-  instrument: `'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`,
-  space: `'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`,
 };
 
 export function applyStyleSettings(styles: StyleSettings): void {
@@ -39,9 +39,9 @@ export function applyStyleSettings(styles: StyleSettings): void {
     root.style.setProperty('--accent-soft', `${styles.customAccent}18`);
   }
 
-  const rad = RADIUS_MAP[styles.radius] || RADIUS_MAP.sharp;
-  root.style.setProperty('--radius-sm', rad.main);
-  root.style.setProperty('--radius-lg', rad.card);
+  const rad = RADIUS_MAP[styles.radius] || RADIUS_MAP.minimal;
+  root.style.setProperty('--radius-sm', rad.sm);
+  root.style.setProperty('--radius-lg', rad.lg);
   root.style.setProperty('--radius-pill', rad.pill);
 
   root.style.setProperty('--border-w', BORDER_MAP[styles.borderWeight] || '1px');
@@ -50,7 +50,7 @@ export function applyStyleSettings(styles: StyleSettings): void {
   root.style.setProperty('--pad', den.pad);
   root.style.setProperty('--gap', den.gap);
 
-  root.style.setProperty('--font-ui', FONT_MAP[styles.fontFamily] || FONT_MAP.mono);
+  root.style.setProperty('--font-ui', FONT_MAP[styles.fontFamily] || FONT_MAP.instrument);
   root.style.setProperty('font-size', `${Math.round(13.5 * (styles.fontScale || 1))}px`);
   root.setAttribute('data-theme-mode', preset.mode);
   root.setAttribute('data-theme-id', preset.id);

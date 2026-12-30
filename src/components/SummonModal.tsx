@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, RefreshCw, Sparkles, Terminal, Globe, Cpu, Plug } from 'lucide-react';
+import { X, RefreshCw } from 'lucide-react';
 import {
   AgentEngineKind,
   AgentInstance,
@@ -26,11 +26,11 @@ interface SummonModalProps {
 }
 
 const CLI_PRESET_CMDS: Record<CliPresetId, { cmd: string; args: string[]; label: string }> = {
-  opencode: { cmd: 'opencode', args: [], label: 'OpenCode CLI' },
-  claude: { cmd: 'claude', args: [], label: 'Claude Code CLI' },
-  codex: { cmd: 'codex', args: [], label: 'OpenAI Codex CLI' },
+  opencode: { cmd: 'opencode', args: [], label: 'OpenCode' },
+  claude: { cmd: 'claude', args: [], label: 'Claude Code' },
+  codex: { cmd: 'codex', args: [], label: 'Codex CLI' },
   gemini_cli: { cmd: 'gemini', args: [], label: 'Gemini CLI' },
-  shell: { cmd: 'shell', args: [], label: 'System Shell (PowerShell / Bash)' },
+  shell: { cmd: 'shell', args: [], label: 'System Shell' },
   custom: { cmd: '', args: [], label: 'Custom Command' },
 };
 
@@ -45,8 +45,8 @@ export const SummonModal: React.FC<SummonModalProps> = ({
 }) => {
   const first = personas[0];
   const [name, setName] = useState(first?.name || 'Agent');
-  const [role, setRole] = useState(first?.role || 'Builder');
-  const [accent, setAccent] = useState(first?.accent || '#34d399');
+  const [role, setRole] = useState(first?.role || 'builder');
+  const [accent, setAccent] = useState(first?.accent || '#f2efe9');
   const [engineKind, setEngineKind] = useState<AgentEngineKind>(first?.engineKind || 'api');
   const [apiProvider, setApiProvider] = useState<ApiProviderId>(first?.apiProvider || 'openai');
   const [localProvider, setLocalProvider] = useState<LocalProviderId>(
@@ -93,7 +93,7 @@ export const SummonModal: React.FC<SummonModalProps> = ({
       const found = await probeLocalModels(localProvider, base);
       setLocalModels(found);
       if (found.length > 0) setModel(found[0]);
-      else setScanError('Connected, but no models were returned.');
+      else setScanError('Connected, no models listed.');
     } catch (err) {
       setScanError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -103,14 +103,12 @@ export const SummonModal: React.FC<SummonModalProps> = ({
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanName = name.trim() || 'Agent';
-    const cleanRole = role.trim() || 'Assistant';
     const parsedArgs = cliArgsText.trim() ? cliArgsText.trim().split(/\s+/) : [];
 
     onSummon({
       id: crypto.randomUUID(),
-      name: cleanName,
-      role: cleanRole,
+      name: name.trim() || 'Agent',
+      role: role.trim() || 'chat',
       accent,
       status: 'idle',
       engineKind,
@@ -140,142 +138,84 @@ export const SummonModal: React.FC<SummonModalProps> = ({
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal-card" style={{ maxWidth: 780 }} onClick={(e) => e.stopPropagation()}>
+      <div className="modal-card" style={{ maxWidth: 680 }} onClick={(e) => e.stopPropagation()}>
         <div
           style={{
-            padding: '14px 18px',
+            height: 46,
+            padding: '0 16px',
             borderBottom: 'var(--border-w) solid var(--border-color)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
           }}
         >
-          <div>
-            <div className="micro-label">NEW CHAT // SUMMON AGENT</div>
-            <div style={{ fontSize: '1.05rem', fontWeight: 600 }}>
-              Choose an AI Agent, Local Model, or OpenCode CLI
-            </div>
-          </div>
-          <button type="button" className="btn btn-icon" onClick={onClose}>
+          <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>New Chat / Agent</span>
+          <button type="button" className="btn btn-ghost btn-icon" onClick={onClose}>
             <X size={15} />
           </button>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          style={{ padding: 18, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}
+          style={{ padding: 18, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 14 }}
         >
-          {/* Persona Quick Picks */}
-          <div>
-            <div className="micro-label" style={{ marginBottom: 8 }}>
-              Quick Summon Presets
+          {/* Quick Presets */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {personas.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className="btn"
+                style={{ padding: '5px 10px' }}
+                onClick={() => applyPersona(p)}
+              >
+                <span>{p.name}</span>
+                <span style={{ color: 'var(--text-muted)', fontSize: '0.7rem' }}>{p.role}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Name & Role */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div>
+              <div className="label-quiet" style={{ marginBottom: 4 }}>Name</div>
+              <input className="input" value={name} onChange={(e) => setName(e.target.value)} required />
             </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
-              {personas.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className="btn"
-                  onClick={() => applyPersona(p)}
-                >
-                  <span className="agent-dot" style={{ background: p.accent }} />
-                  <span>{p.name}</span>
-                  <span className="micro-label" style={{ fontSize: '0.58rem' }}>
-                    {p.role}
-                  </span>
-                </button>
-              ))}
+            <div>
+              <div className="label-quiet" style={{ marginBottom: 4 }}>Role</div>
+              <input className="input" value={role} onChange={(e) => setRole(e.target.value)} required />
             </div>
           </div>
 
-          {/* Identity: Name, Role, Accent */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 70px', gap: 10 }}>
-            <div>
-              <div className="micro-label" style={{ marginBottom: 5 }}>Agent Name</div>
-              <input
-                className="input"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <div className="micro-label" style={{ marginBottom: 5 }}>Top Bar Role</div>
-              <input
-                className="input"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <div className="micro-label" style={{ marginBottom: 5 }}>Color</div>
-              <input
-                type="color"
-                value={accent}
-                onChange={(e) => setAccent(e.target.value)}
-                style={{
-                  width: '100%',
-                  height: 36,
-                  borderRadius: 'var(--radius-sm)',
-                  border: 'var(--border-w) solid var(--border-color)',
-                  background: 'var(--bg-input)',
-                  cursor: 'pointer',
-                }}
-              />
-            </div>
+          {/* Engine */}
+          <div className="segmented">
+            <button
+              type="button"
+              className={`seg-btn ${engineKind === 'api' ? 'active' : ''}`}
+              onClick={() => setEngineKind('api')}
+            >
+              Cloud API
+            </button>
+            <button
+              type="button"
+              className={`seg-btn ${engineKind === 'local' ? 'active' : ''}`}
+              onClick={() => setEngineKind('local')}
+            >
+              Local Model
+            </button>
+            <button
+              type="button"
+              className={`seg-btn ${engineKind === 'cli' ? 'active' : ''}`}
+              onClick={() => setEngineKind('cli')}
+            >
+              CLI / OpenCode
+            </button>
           </div>
 
-          {/* Engine Selector */}
-          <div>
-            <div className="micro-label" style={{ marginBottom: 7 }}>Engine Runtime</div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
-              <button
-                type="button"
-                className={`mode-card ${engineKind === 'api' ? 'selected' : ''}`}
-                style={{ padding: 11 }}
-                onClick={() => setEngineKind('api')}
-              >
-                <Globe size={15} style={{ color: 'var(--accent)' }} />
-                <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>Cloud API (BYOK)</div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                  OpenAI, Anthropic, Gemini, OpenRouter
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className={`mode-card ${engineKind === 'local' ? 'selected' : ''}`}
-                style={{ padding: 11 }}
-                onClick={() => setEngineKind('local')}
-              >
-                <Cpu size={15} style={{ color: 'var(--accent)' }} />
-                <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>Local AI Model</div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                  Ollama, LM Studio, llama.cpp
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className={`mode-card ${engineKind === 'cli' ? 'selected' : ''}`}
-                style={{ padding: 11 }}
-                onClick={() => setEngineKind('cli')}
-              >
-                <Terminal size={15} style={{ color: 'var(--accent)' }} />
-                <div style={{ fontWeight: 600, fontSize: '0.84rem' }}>CLI Terminal Agent</div>
-                <div style={{ fontSize: '0.72rem', color: 'var(--text-secondary)' }}>
-                  OpenCode, Claude Code, Shell
-                </div>
-              </button>
-            </div>
-          </div>
-
-          {/* Engine-specific config */}
           {engineKind === 'api' && (
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
               <div>
-                <div className="micro-label" style={{ marginBottom: 5 }}>API Provider</div>
+                <div className="label-quiet" style={{ marginBottom: 4 }}>Provider</div>
                 <select
                   className="select"
                   value={apiProvider}
@@ -291,17 +231,16 @@ export const SummonModal: React.FC<SummonModalProps> = ({
                   <option value="gemini">Google Gemini</option>
                   <option value="openrouter">OpenRouter</option>
                   <option value="groq">Groq</option>
-                  <option value="custom">Custom OpenAI-Compatible</option>
+                  <option value="custom">Custom Endpoint</option>
                 </select>
               </div>
               <div>
-                <div className="micro-label" style={{ marginBottom: 5 }}>Model ID</div>
+                <div className="label-quiet" style={{ marginBottom: 4 }}>Model</div>
                 <input
                   className="input mono"
                   list="api-model-list"
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  placeholder="e.g. gpt-4.1 or claude-3-7-sonnet-latest"
                 />
                 <datalist id="api-model-list">
                   {(API_MODEL_SUGGESTIONS[apiProvider] || []).map((m) => (
@@ -314,27 +253,26 @@ export const SummonModal: React.FC<SummonModalProps> = ({
 
           {engineKind === 'local' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 10, alignItems: 'end' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr auto', gap: 8, alignItems: 'end' }}>
                 <div>
-                  <div className="micro-label" style={{ marginBottom: 5 }}>Local Runtime</div>
+                  <div className="label-quiet" style={{ marginBottom: 4 }}>Engine</div>
                   <select
                     className="select"
                     value={localProvider}
                     onChange={(e) => setLocalProvider(e.target.value as LocalProviderId)}
                   >
-                    <option value="ollama">Ollama ({profile.ollamaUrl})</option>
-                    <option value="lmstudio">LM Studio ({profile.lmstudioUrl})</option>
-                    <option value="custom_local">Custom Local ({profile.customLocalUrl})</option>
+                    <option value="ollama">Ollama</option>
+                    <option value="lmstudio">LM Studio</option>
+                    <option value="custom_local">Custom Local</option>
                   </select>
                 </div>
                 <div>
-                  <div className="micro-label" style={{ marginBottom: 5 }}>Local Model</div>
+                  <div className="label-quiet" style={{ marginBottom: 4 }}>Model</div>
                   <input
                     className="input mono"
                     list="local-model-list"
                     value={model}
                     onChange={(e) => setModel(e.target.value)}
-                    placeholder="e.g. qwen2.5-coder:7b"
                   />
                   <datalist id="local-model-list">
                     {localModels.map((m) => (
@@ -343,20 +281,18 @@ export const SummonModal: React.FC<SummonModalProps> = ({
                   </datalist>
                 </div>
                 <button type="button" className="btn" onClick={() => void scanLocal()} disabled={scanningLocal}>
-                  <RefreshCw size={13} />
-                  {scanningLocal ? 'Scanning...' : 'Scan Models'}
+                  <RefreshCw size={12} />
+                  {scanningLocal ? 'Scanning…' : 'Scan'}
                 </button>
               </div>
-              {scanError && (
-                <div style={{ fontSize: '0.75rem', color: 'var(--danger)' }}>{scanError}</div>
-              )}
+              {scanError && <div style={{ fontSize: '0.75rem', color: 'var(--danger)' }}>{scanError}</div>}
               {localModels.length > 0 && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
                   {localModels.map((m) => (
                     <button
                       key={m}
                       type="button"
-                      className={`chip mono ${model === m ? 'accent' : ''}`}
+                      className={`chip mono ${model === m ? 'selected' : ''}`}
                       style={{ cursor: 'pointer' }}
                       onClick={() => setModel(m)}
                     >
@@ -369,9 +305,9 @@ export const SummonModal: React.FC<SummonModalProps> = ({
           )}
 
           {engineKind === 'cli' && (
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8 }}>
               <div>
-                <div className="micro-label" style={{ marginBottom: 5 }}>CLI Tool Preset</div>
+                <div className="label-quiet" style={{ marginBottom: 4 }}>CLI</div>
                 <select
                   className="select"
                   value={cliPreset}
@@ -392,30 +328,27 @@ export const SummonModal: React.FC<SummonModalProps> = ({
                 </select>
               </div>
               <div>
-                <div className="micro-label" style={{ marginBottom: 5 }}>Command</div>
+                <div className="label-quiet" style={{ marginBottom: 4 }}>Command</div>
                 <input
                   className="input mono"
                   value={cliCommand}
                   onChange={(e) => setCliCommand(e.target.value)}
-                  placeholder="opencode"
                 />
               </div>
               <div>
-                <div className="micro-label" style={{ marginBottom: 5 }}>Args (Optional)</div>
+                <div className="label-quiet" style={{ marginBottom: 4 }}>Args</div>
                 <input
                   className="input mono"
                   value={cliArgsText}
                   onChange={(e) => setCliArgsText(e.target.value)}
-                  placeholder="--model ..."
                 />
               </div>
             </div>
           )}
 
-          {/* Working Folder when multi-folder */}
           {workspace.folders.length > 0 && (
             <div>
-              <div className="micro-label" style={{ marginBottom: 5 }}>Target Workspace Folder</div>
+              <div className="label-quiet" style={{ marginBottom: 4 }}>Folder</div>
               <select className="select mono" value={cwd} onChange={(e) => setCwd(e.target.value)}>
                 {workspace.folders.map((f) => (
                   <option key={f} value={f}>
@@ -426,65 +359,54 @@ export const SummonModal: React.FC<SummonModalProps> = ({
             </div>
           )}
 
-          {/* Skills & MCPs & Peer Awareness */}
           {engineKind !== 'cli' && (
             <>
-              <div>
-                <div className="micro-label" style={{ marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
-                  <Sparkles size={11} />
-                  Equip Skills
-                </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {skills.map((s) => {
-                    const active = skillIds.includes(s.id);
-                    return (
+              {skills.length > 0 && (
+                <div>
+                  <div className="label-quiet" style={{ marginBottom: 5 }}>Skills</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                    {skills.map((s) => (
                       <button
                         key={s.id}
                         type="button"
-                        className={`chip ${active ? 'accent' : ''}`}
+                        className={`chip ${skillIds.includes(s.id) ? 'selected' : ''}`}
                         style={{ cursor: 'pointer' }}
                         onClick={() => toggleSkill(s.id)}
                       >
                         {s.name}
                       </button>
-                    );
-                  })}
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {mcps.length > 0 && (
                 <div>
-                  <div className="micro-label" style={{ marginBottom: 6, display: 'flex', alignItems: 'center', gap: 5 }}>
-                    <Plug size={11} />
-                    Attach MCP Servers
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                    {mcps.map((m) => {
-                      const active = mcpIds.includes(m.id);
-                      return (
-                        <button
-                          key={m.id}
-                          type="button"
-                          className={`chip ${active ? 'accent' : ''}`}
-                          style={{ cursor: 'pointer', opacity: m.enabled ? 1 : 0.55 }}
-                          onClick={() => toggleMcp(m.id)}
-                        >
-                          {m.name} {m.enabled ? '' : '(disabled in Settings)'}
-                        </button>
-                      );
-                    })}
+                  <div className="label-quiet" style={{ marginBottom: 5 }}>MCP Tools</div>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                    {mcps.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className={`chip ${mcpIds.includes(m.id) ? 'selected' : ''}`}
+                        style={{ cursor: 'pointer', opacity: m.enabled ? 1 : 0.5 }}
+                        onClick={() => toggleMcp(m.id)}
+                      >
+                        {m.name}
+                      </button>
+                    ))}
                   </div>
                 </div>
               )}
 
               <div>
-                <div className="micro-label" style={{ marginBottom: 5 }}>Agent System Prompt (Optional)</div>
+                <div className="label-quiet" style={{ marginBottom: 4 }}>Instructions (Optional)</div>
                 <textarea
                   className="textarea"
                   rows={2}
                   value={systemPromptOverride}
                   onChange={(e) => setSystemPromptOverride(e.target.value)}
-                  placeholder="Custom role instructions for this agent..."
+                  placeholder="Optional instructions for this chat..."
                 />
               </div>
 
@@ -494,17 +416,17 @@ export const SummonModal: React.FC<SummonModalProps> = ({
                   checked={peerAwareness}
                   onChange={(e) => setPeerAwareness(e.target.checked)}
                 />
-                Enable Peer Awareness (let this agent view what OpenCode and sibling agents are doing)
+                Let this agent see what other open agents are doing
               </label>
             </>
           )}
 
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 6 }}>
-            <button type="button" className="btn" onClick={onClose}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 4 }}>
+            <button type="button" className="btn btn-ghost" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn btn-accent">
-              Summon {name || 'Agent'}
+            <button type="submit" className="btn btn-primary">
+              Open {name || 'Chat'}
             </button>
           </div>
         </form>
