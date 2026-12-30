@@ -107,7 +107,11 @@
       ghostBlood.setAttribute('opacity', (0.35 + Math.random() * 0.45).toFixed(2));
       ghostBlood.setAttribute(
         'transform',
-        'translate(' + ((Math.random() - 0.5) * 16).toFixed(1) + ', ' + ((Math.random() - 0.5) * 5).toFixed(1) + ')'
+        'translate(' +
+          ((Math.random() - 0.5) * 16).toFixed(1) +
+          ', ' +
+          ((Math.random() - 0.5) * 5).toFixed(1) +
+          ')'
       );
       artGlitchTicks -= 1;
     } else {
@@ -158,7 +162,6 @@
 
       for (var r = 0; r < rows; r++) {
         for (var c = 0; c < cols; c++) {
-          // Top-left (0,0) -> Bottom-right (cols,rows) diagonal tidal crest
           var d = c + r;
           var delta = front - d;
           if (delta > 0 && delta < 14) {
@@ -167,7 +170,6 @@
             var swingY = Math.cos(t * 12 + c * 0.45) * 4 * strength;
             var size = Math.max(2, (cell - 2) * strength);
 
-            // Alternating crisp white, matte silver, and razor blood-red crest pixels
             var n = (c * 31 + r * 17) % 19;
             if (n === 0) {
               ctx.fillStyle = 'rgba(217, 38, 56, ' + (0.85 * strength).toFixed(2) + ')';
@@ -221,7 +223,6 @@
     if (e.target === modal) closeCreatorCard();
   });
 
-  // Touching / clicking / hovering the card fires the top-left -> bottom-right pixel tidal wave
   var lastWaveAt = 0;
   function maybeWave() {
     var now = Date.now();
@@ -243,7 +244,7 @@
     }
   });
 
-  // 5. GitHub Releases Auto-Sync
+  // 5. GitHub Releases & Version History Auto-Sync
   function detectRepo() {
     var params = new URLSearchParams(window.location.search);
     if (params.get('repo')) return params.get('repo');
@@ -268,6 +269,12 @@
     return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
   }
 
+  function escapeText(str) {
+    var div = document.createElement('div');
+    div.textContent = str || '';
+    return div.innerHTML;
+  }
+
   function pickAsset(assets, patterns) {
     for (var i = 0; i < patterns.length; i++) {
       for (var j = 0; j < assets.length; j++) {
@@ -277,11 +284,18 @@
     return null;
   }
 
+  var KNOWN_NOTES = {
+    'v0.1.1':
+      'Redesigned the desktop app UI with quiet rounded hairlines, zero clutter, clean launcher, and streamlined Settings.',
+    'v0.1.0':
+      'Initial VEIN desktop release — multi-folder launcher, top role bar, OpenCode PTY terminal, local Ollama & BYOK streaming, Skills, MCPs, and encrypted key bundles.',
+  };
+
   var repo = detectRepo();
   var selectedOs = detectOS();
   var releasesPage = 'https://github.com/' + repo + '/releases';
   var cachedAssets = [];
-  var cachedTag = 'v0.1.0';
+  var cachedTag = 'v0.1.1';
 
   document.getElementById('repo-link').href = 'https://github.com/' + repo;
   document.getElementById('all-releases-link').href = releasesPage;
@@ -320,23 +334,67 @@
     });
   });
 
-  fetch('https://api.github.com/repos/' + repo + '/releases/latest')
+  fetch('https://api.github.com/repos/' + repo + '/releases?per_page=10')
     .then(function (r) {
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     })
-    .then(function (rel) {
-      cachedAssets = rel.assets || [];
-      cachedTag = rel.tag_name || 'v0.1.0';
-      var date = rel.published_at ? rel.published_at.slice(0, 10) : 'latest';
+    .then(function (releases) {
+      var list = Array.isArray(releases) ? releases.filter(function (x) { return !x.draft; }) : [];
+      if (list.length === 0) throw new Error('No releases');
+
+      var latest = list[0];
+      cachedAssets = latest.assets || [];
+      cachedTag = latest.tag_name || 'v0.1.1';
+      var date = latest.published_at ? latest.published_at.slice(0, 10) : 'latest';
 
       document.getElementById('nav-version').textContent = cachedTag;
-      document.getElementById('release-badge').textContent = cachedTag + ' · ' + date;
+      document.getElementById('release-badge').textContent = 'NEW RELEASE ' + cachedTag + ' · ' + date;
       document.getElementById('stat-version').textContent = cachedTag;
       document.getElementById('stat-date').textContent = date;
+      document.getElementById('release-count').textContent = list.length + ' releases';
 
       updatePrimaryCta(selectedOs);
 
+      // Populate live version history
+      var historyEl = document.getElementById('version-history');
+      historyEl.innerHTML = '';
+      list.forEach(function (rel, idx) {
+        var rTag = rel.tag_name || 'v0.1.0';
+        var rDate = rel.published_at ? rel.published_at.slice(0, 10) : '';
+        var rAssets = rel.assets || [];
+        var rawBody = (rel.body || '').trim();
+        var noteText = KNOWN_NOTES[rTag] || rawBody || 'Automated cross-platform desktop build.';
+        if (noteText.length > 220) noteText = noteText.slice(0, 217) + '...';
+
+        var row = document.createElement('div');
+        row.className = 'version-row';
+        row.innerHTML =
+          '<div class="version-tag-col">' +
+          '<span class="version-tag mono">' +
+          escapeText(rTag) +
+          '</span>' +
+          (idx === 0 ? '<span class="version-pill mono">latest</span>' : '') +
+          '<span class="version-date mono">' +
+          escapeText(rDate) +
+          '</span>' +
+          '</div>' +
+          '<div>' +
+          '<div class="version-notes">' +
+          escapeText(noteText) +
+          '</div>' +
+          '<div class="version-assets mono">' +
+          rAssets.length +
+          ' build assets attached</div>' +
+          '</div>' +
+          '<a class="quiet-link mono" href="' +
+          rel.html_url +
+          '" target="_blank" rel="noreferrer">view ↗</a>';
+
+        historyEl.appendChild(row);
+      });
+
+      // Populate direct download rows for latest release
       var winZip = pickAsset(cachedAssets, [/portable\.zip$/i, /windows.*\.zip$/i]);
       var winExe = pickAsset(cachedAssets, [/-setup\.exe$/i, /\.exe$/i]);
       var winMsi = pickAsset(cachedAssets, [/\.msi$/i]);
@@ -366,7 +424,7 @@
           '</span><span class="release-row-meta mono">' +
           (row.asset
             ? row.asset.name + ' · ' + formatBytes(row.asset.size)
-            : 'view on github releases') +
+            : 'building or check github releases') +
           '</span></div><span class="release-row-dl mono">' +
           (row.asset ? 'download ↓' : 'open ↗') +
           '</span>';
@@ -375,5 +433,6 @@
     })
     .catch(function () {
       document.getElementById('primary-download').href = releasesPage;
+      document.getElementById('release-count').textContent = 'github releases';
     });
 })();

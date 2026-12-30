@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VEIN</title>
+    <title>VEIN — Local Multi-Agent Workspace</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -22,10 +22,12 @@
           <span class="blood-dot"></span>
           <span class="mono">vein</span>
           <span class="sep">/</span>
-          <span class="muted mono" id="nav-version">v0.1.0</span>
+          <span class="muted mono" id="nav-version">v0.1.1</span>
         </a>
 
         <div class="topbar-actions">
+          <a href="#changelog" class="text-btn mono">versions</a>
+          <a href="#releases" class="text-btn mono">downloads</a>
           <button type="button" class="text-btn mono" id="theme-toggle" title="Switch dark / paper mode">
             paper
           </button>
@@ -83,30 +85,25 @@
               </clipPath>
             </defs>
 
-            <!-- Reusable raw hand-scrawled VEIN strokes -->
             <g id="vein-glyphs-def" style="display: none">
-              <!-- V: tall energetic diagonal slash -->
               <path
                 d="M 88 38 C 99 76, 114 118, 128 158 C 136 125, 152 72, 174 28"
                 stroke-width="15"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
-              <!-- E: angled street-tag E with overlapping strokes -->
               <path
                 d="M 206 44 C 202 82, 198 118, 200 150 M 196 48 C 220 42, 244 38, 268 35 M 198 96 C 218 92, 236 89, 254 86 M 196 148 C 222 145, 246 140, 272 132"
                 stroke-width="13.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
-              <!-- I: jagged vertical stroke + rough serifs -->
               <path
                 d="M 318 32 C 314 74, 310 116, 308 156 M 294 38 C 310 34, 328 32, 342 32 M 288 154 C 306 153, 324 150, 340 147"
                 stroke-width="13.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
               />
-              <!-- N: wild oversized diagonal N -->
               <path
                 d="M 374 158 C 378 114, 384 68, 390 26 C 412 72, 434 114, 456 150 C 462 108, 470 64, 480 22"
                 stroke-width="14.5"
@@ -115,15 +112,12 @@
               />
             </g>
 
-            <!-- Bloodline glitch ghost layer -->
             <g
               id="art-ghost-blood"
               class="art-layer art-blood"
               filter="url(#chalk-brush)"
               opacity="0"
             ></g>
-
-            <!-- Three horizontal glitchable slices -->
             <g id="art-slice-top" class="art-layer art-main" clip-path="url(#slice-top)" filter="url(#chalk-brush)"></g>
             <g id="art-slice-mid" class="art-layer art-main" clip-path="url(#slice-mid)" filter="url(#chalk-brush)"></g>
             <g id="art-slice-bot" class="art-layer art-main" clip-path="url(#slice-bot)" filter="url(#chalk-brush)"></g>
@@ -134,9 +128,9 @@
       <!-- Editorial Document Header -->
       <section class="doc-head">
         <div class="doc-kicker mono">
-          <span class="blood-text" id="release-badge">v0.1.0</span>
+          <span class="blood-text" id="release-badge">v0.1.1</span>
           <span>·</span>
-          <span>windows / macos / linux</span>
+          <span>free · local-first · windows / macos / linux</span>
         </div>
 
         <h1 class="doc-title">
@@ -145,8 +139,9 @@
         </h1>
 
         <p class="doc-lead">
-          A lightweight, 100% local desktop app where OpenCode, Ollama, Claude, GPT, and MCP tools
-          live side by side. Bring your own keys, keep everything on your machine, pay nothing.
+          VEIN is a native desktop terminal and chat workspace built on Tauri v2. Run OpenCode CLI,
+          local Ollama models, Claude, GPT, and MCP tools side by side without cloud accounts,
+          subscriptions, or clutter.
         </p>
 
         <div class="download-bar">
@@ -173,20 +168,20 @@
         </div>
 
         <div class="asset-caption mono" id="primary-asset-meta">
-          synced with github releases · .zip · .exe · .dmg · .AppImage
+          auto-updated from github releases · .zip · .exe · .msi · .dmg · .AppImage
         </div>
       </section>
 
       <hr class="blood-rule" />
 
-      <!-- Plain Notion Properties -->
+      <!-- Notion Properties -->
       <section class="props-table mono">
         <div class="prop-row">
-          <div class="prop-key">version</div>
-          <div class="prop-val" id="stat-version">v0.1.0</div>
+          <div class="prop-key">latest</div>
+          <div class="prop-val" id="stat-version">v0.1.1</div>
         </div>
         <div class="prop-row">
-          <div class="prop-key">published</div>
+          <div class="prop-key">released</div>
           <div class="prop-val" id="stat-date">—</div>
         </div>
         <div class="prop-row">
@@ -199,50 +194,108 @@
         </div>
       </section>
 
-      <!-- Notion Toggles -->
-      <section class="toggles" id="features">
-        <div class="section-eyebrow mono">NOTES</div>
+      <!-- Informative Architecture & Workflow Notes -->
+      <section class="notes-section" id="features">
+        <div class="section-eyebrow mono">HOW IT WORKS</div>
 
-        <details class="notion-toggle" open>
-          <summary>
-            <span class="toggle-arrow mono">▸</span>
-            <span class="toggle-title">Start with no folder, one folder, or multiple folders</span>
-          </summary>
-          <div class="toggle-body">
-            Open a weightless scratchpad without picking any folder, attach a single repo, or mount
-            multiple directories so agents and OpenCode work across projects together.
-          </div>
-        </details>
+        <div class="notes-grid">
+          <article class="note-block">
+            <div class="note-num mono">01</div>
+            <h3 class="note-title">No folder, one folder, or multiple</h3>
+            <p class="note-body">
+              Start weightless in a scratchpad without picking a directory, open a single project, or
+              mount several repositories together. Each terminal and chat stays scoped to the paths
+              you choose.
+            </p>
+          </article>
 
-        <details class="notion-toggle">
-          <summary>
-            <span class="toggle-arrow mono">▸</span>
-            <span class="toggle-title">Top role bar with shared agent visibility</span>
-          </summary>
-          <div class="toggle-body">
-            Summon any model or CLI tool into its own chat, rename agents inline, edit their roles on
-            the top bar, and let agents see what sibling agents are doing in real time.
-          </div>
-        </details>
+          <article class="note-block">
+            <div class="note-num mono">02</div>
+            <h3 class="note-title">Top role bar &amp; shared activity</h3>
+            <p class="note-body">
+              Every open session appears across the top strip with its role pill. Double-click any
+              tab to rename it, split up to three panes side by side, and toggle shared activity so
+              models can read what OpenCode or sibling agents just did.
+            </p>
+          </article>
 
-        <details class="notion-toggle">
-          <summary>
-            <span class="toggle-arrow mono">▸</span>
-            <span class="toggle-title">Skills, MCP servers, Styles, and portable keys</span>
-          </summary>
-          <div class="toggle-body">
-            Write or import Markdown skills, connect stdio or HTTP MCP servers, switch plain matte
-            styles, and export your keys + setup as an encrypted bundle.
-          </div>
-        </details>
+          <article class="note-block">
+            <div class="note-num mono">03</div>
+            <h3 class="note-title">OpenCode CLI + local &amp; cloud models</h3>
+            <p class="note-body">
+              Run real interactive terminals for <code>opencode</code>, <code>claude</code>,
+              <code>codex</code>, or shell right beside streaming chats powered by Ollama, LM Studio,
+              OpenAI, Anthropic, Gemini, OpenRouter, or Groq.
+            </p>
+          </article>
+
+          <article class="note-block">
+            <div class="note-num mono">04</div>
+            <h3 class="note-title">Skills, MCPs, Styles &amp; key transport</h3>
+            <p class="note-body">
+              Write or import <code>.md</code> Skills, connect stdio or HTTP MCP servers, switch
+              between six matte themes, and export your entire setup into an AES-256-GCM encrypted
+              <code>.vein.json</code> bundle.
+            </p>
+          </article>
+        </div>
+
+        <div class="toggles">
+          <details class="notion-toggle">
+            <summary>
+              <span class="toggle-arrow mono">▸</span>
+              <span class="toggle-title">Why nothing is stored on our side</span>
+            </summary>
+            <div class="toggle-body">
+              VEIN has no backend server, no account system, and no analytics. API keys, custom
+              instructions, skills, and workspace history live strictly in local storage on your
+              device and only leave when you send a prompt directly to your chosen provider or export
+              an encrypted backup file.
+            </div>
+          </details>
+
+          <details class="notion-toggle">
+            <summary>
+              <span class="toggle-arrow mono">▸</span>
+              <span class="toggle-title">How new versions ship automatically</span>
+            </summary>
+            <div class="toggle-body">
+              Every release tag pushed to GitHub compiles native Tauri v2 binaries on Windows,
+              macOS, and Linux runners and publishes them to GitHub Releases. This page queries the
+              GitHub Releases API live and updates the version history and download buttons on load.
+            </div>
+          </details>
+        </div>
       </section>
 
       <hr class="hairline" />
 
-      <!-- Plain Downloads Table -->
+      <!-- Live Auto-Updated Version History -->
+      <section class="releases-section" id="changelog">
+        <div class="releases-header">
+          <div>
+            <div class="section-eyebrow mono">AUTO-SYNCED FROM GITHUB</div>
+            <h2 class="section-h2">Versions</h2>
+          </div>
+          <span class="mono muted" id="release-count">checking...</span>
+        </div>
+
+        <div class="version-list" id="version-history">
+          <div class="version-row">
+            <span class="mono muted">loading release history...</span>
+          </div>
+        </div>
+      </section>
+
+      <hr class="hairline" />
+
+      <!-- Direct Downloads Table -->
       <section class="releases-section" id="releases">
         <div class="releases-header">
-          <h2 class="section-h2">Downloads</h2>
+          <div>
+            <div class="section-eyebrow mono">LATEST BINARIES</div>
+            <h2 class="section-h2">Downloads</h2>
+          </div>
           <span class="mono muted" id="detected-os">OS: AUTO</span>
         </div>
 
@@ -275,7 +328,6 @@
     <!-- Creator Mark Card Modal (with Pixel Tidal Wave Canvas) -->
     <div id="creator-modal" class="creator-backdrop hidden" aria-hidden="true">
       <div id="creator-card" class="creator-card">
-        <!-- Diagonal pixel tidal wave canvas -->
         <canvas id="pixel-wave-canvas" class="pixel-wave-canvas"></canvas>
 
         <div class="creator-content">
@@ -283,7 +335,6 @@
 
           <div class="creator-kicker mono">VEIN / CREATOR MARK</div>
 
-          <!-- Drawn SVG Calligraphy Signature -->
           <div class="creator-sig-wrap">
             <svg
               class="creator-svg"
