@@ -3,20 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>VEIN — Local Multi-Agent Terminal</title>
+    <title>VEIN</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <!-- Razor-thin bloodline scroll indicator -->
     <div class="bloodline-progress" id="scroll-bar"></div>
 
-    <!-- Plain Notion-clean top bar -->
+    <!-- Plain Notion-clean topbar -->
     <header class="topbar">
       <div class="topbar-inner">
         <a href="#" class="crumb">
@@ -27,9 +26,6 @@
         </a>
 
         <div class="topbar-actions">
-          <button type="button" class="text-btn mono" id="ascii-toggle" title="Pause or resume ASCII motion">
-            ascii: live
-          </button>
           <button type="button" class="text-btn mono" id="theme-toggle" title="Switch dark / paper mode">
             paper
           </button>
@@ -47,36 +43,29 @@
     </header>
 
     <main class="page">
-      <!-- ASCII Living Banner -->
-      <section class="ascii-stage" aria-label="Interactive ASCII Vein Field">
-        <div class="ascii-meta mono">
-          <span>[00] LIVE SIGNAL FIELD — MOVE CURSOR ACROSS CANVAS</span>
-          <span id="ascii-fps">STREAM // ACTIVE</span>
-        </div>
-        <pre id="ascii-canvas" class="ascii-canvas mono" aria-hidden="true"></pre>
+      <!-- Floating Changing & Glitching ASCII Art (no terminal frame) -->
+      <section class="art-stage" aria-hidden="true">
+        <pre id="ascii-art" class="ascii-art mono"></pre>
       </section>
 
-      <!-- Notion Editorial Document Header -->
+      <!-- Editorial Document Header -->
       <section class="doc-head">
-        <div class="doc-icon mono" aria-hidden="true">&lt;v&gt;</div>
         <div class="doc-kicker mono">
-          <span class="blood-text">BLOODLINE // WORKSPACE</span>
+          <span class="blood-text" id="release-badge">v0.1.0</span>
           <span>·</span>
-          <span id="release-badge">SYNCING LATEST RELEASE...</span>
+          <span>windows / macos / linux</span>
         </div>
 
         <h1 class="doc-title">
-          One quiet terminal.<br />
+          One quiet workspace.<br />
           <em>Every agent in the same room.</em>
         </h1>
 
         <p class="doc-lead">
-          VEIN is a featherweight, 100% local desktop workspace where OpenCode, local Ollama models,
-          Claude, GPT, and MCP tools share context in plain sight. No cloud account. No telemetry.
-          Bring your own keys, keep your own machine.
+          A lightweight, 100% local desktop app where OpenCode, Ollama, Claude, GPT, and MCP tools
+          live side by side. Bring your own keys, keep everything on your machine, pay nothing.
         </p>
 
-        <!-- Primary Action Strip -->
         <div class="download-bar">
           <a id="primary-download" href="#releases" class="primary-cta">
             <span class="cta-dot"></span>
@@ -101,16 +90,16 @@
         </div>
 
         <div class="asset-caption mono" id="primary-asset-meta">
-          auto-updated from github releases · windows .zip / .exe · macos .dmg · linux .AppImage
+          synced with github releases · .zip · .exe · .dmg · .AppImage
         </div>
       </section>
 
       <hr class="blood-rule" />
 
-      <!-- Notion-style Properties Block -->
+      <!-- Plain Notion Properties -->
       <section class="props-table mono">
         <div class="prop-row">
-          <div class="prop-key">release</div>
+          <div class="prop-key">version</div>
           <div class="prop-val" id="stat-version">v0.1.0</div>
         </div>
         <div class="prop-row">
@@ -118,96 +107,157 @@
           <div class="prop-val" id="stat-date">—</div>
         </div>
         <div class="prop-row">
-          <div class="prop-key">runtime</div>
-          <div class="prop-val">tauri v2 · rust pty · zero telemetry</div>
+          <div class="prop-key">engines</div>
+          <div class="prop-val">opencode cli · ollama · lm studio · openai · anthropic · gemini</div>
         </div>
         <div class="prop-row">
-          <div class="prop-key">storage</div>
-          <div class="prop-val">100% local · aes-256 portable key bundles</div>
+          <div class="prop-key">privacy</div>
+          <div class="prop-val">zero servers · encrypted .vein.json key transport</div>
         </div>
       </section>
 
-      <!-- Notion Callout Block with Live ASCII Swarm Diagram -->
-      <section class="callout">
-        <div class="callout-head mono">
-          <span class="blood-text">01 // PEER CONTEXT BUS</span>
-          <span class="muted">live topology simulation</span>
-        </div>
-        <pre id="ascii-pipeline" class="ascii-pipeline mono"></pre>
-        <p class="callout-note">
-          Summon multiple agents into one workspace, rename them inline, assign their roles on the
-          top bar, and let them read what sibling agents and OpenCode are actually doing.
-        </p>
-      </section>
-
-      <!-- Notion Toggle Blocks (clean expandable documentation) -->
+      <!-- Notion Toggles -->
       <section class="toggles" id="features">
-        <div class="section-eyebrow mono">02 // ARCHITECTURE NOTES</div>
+        <div class="section-eyebrow mono">NOTES</div>
 
         <details class="notion-toggle" open>
           <summary>
             <span class="toggle-arrow mono">▸</span>
-            <span class="toggle-title">Start without a folder, one folder, or ten</span>
-            <span class="toggle-tag mono">launcher</span>
+            <span class="toggle-title">Start with no folder, one folder, or multiple folders</span>
           </summary>
           <div class="toggle-body">
-            Before opening a workspace, choose a weightless <strong>Scratchpad</strong> (no folder),
-            attach a <strong>Single Project</strong>, or combine <strong>Multiple Folders</strong> so
-            agents and terminals move across repositories together.
+            Open a weightless scratchpad without picking any folder, attach a single repo, or mount
+            multiple directories so agents and OpenCode work across projects together.
           </div>
         </details>
 
         <details class="notion-toggle">
           <summary>
             <span class="toggle-arrow mono">▸</span>
-            <span class="toggle-title">OpenCode CLI + local Ollama + BYOK APIs side by side</span>
-            <span class="toggle-tag mono">runtime</span>
+            <span class="toggle-title">Top role bar with shared agent visibility</span>
           </summary>
           <div class="toggle-body">
-            Run real interactive <code>opencode</code>, <code>claude</code>, <code>codex</code>, or
-            system shells inside native PTY panes right next to streaming chats powered by Ollama,
-            LM Studio, OpenAI, Anthropic, Gemini, OpenRouter, or Groq.
+            Summon any model or CLI tool into its own chat, rename agents inline, edit their roles on
+            the top bar, and let agents see what sibling agents are doing in real time.
           </div>
         </details>
 
         <details class="notion-toggle">
           <summary>
             <span class="toggle-arrow mono">▸</span>
-            <span class="toggle-title">Skills, MCP servers, Styles, and portable encrypted keys</span>
-            <span class="toggle-tag mono">settings</span>
+            <span class="toggle-title">Skills, MCP servers, Styles, and portable keys</span>
           </summary>
           <div class="toggle-body">
-            Write or import Markdown <strong>Skills</strong>, connect stdio/HTTP <strong>MCP</strong>
-            tool servers, switch <strong>Styles</strong> (Matte Black, Matte White, Bloodline,
-            Obsidian), and export your whole setup into an AES-256-GCM <code>.vein.json</code> bundle.
+            Write or import Markdown skills, connect stdio or HTTP MCP servers, switch plain matte
+            styles, and export your keys + setup as an encrypted bundle.
           </div>
         </details>
       </section>
 
       <hr class="hairline" />
 
-      <!-- Plain Editorial Download Table -->
+      <!-- Plain Downloads Table -->
       <section class="releases-section" id="releases">
         <div class="releases-header">
-          <div>
-            <div class="section-eyebrow mono">03 // DIRECT BINARIES</div>
-            <h2 class="section-h2">Downloads</h2>
-          </div>
+          <h2 class="section-h2">Downloads</h2>
           <span class="mono muted" id="detected-os">OS: AUTO</span>
         </div>
 
         <div class="release-table" id="platform-list">
           <div class="release-row">
-            <span class="mono">loading assets from github...</span>
+            <span class="mono">loading assets...</span>
           </div>
         </div>
       </section>
 
-      <footer class="footer mono">
-        <span>VEIN · FREE &amp; LOCAL-FIRST</span>
-        <span>AUTO-SYNCED VIA GITHUB ACTIONS + CLOUDFLARE</span>
+      <!-- Bottom Built By Arya Signature Trigger -->
+      <footer class="footer">
+        <button type="button" id="creator-trigger" class="signature-trigger" title="Open creator mark">
+          <span class="sig-label mono">built by</span>
+          <span class="sig-script">Arya</span>
+          <span class="sig-underline"></span>
+        </button>
+
+        <a
+          href="https://github.com/bigboi-alt"
+          target="_blank"
+          rel="noreferrer"
+          class="quiet-link mono"
+        >
+          github.com/bigboi-alt ↗
+        </a>
       </footer>
     </main>
+
+    <!-- Creator Mark Card Modal (with Pixel Tidal Wave Canvas) -->
+    <div id="creator-modal" class="creator-backdrop hidden" aria-hidden="true">
+      <div id="creator-card" class="creator-card">
+        <!-- Diagonal pixel tidal wave canvas -->
+        <canvas id="pixel-wave-canvas" class="pixel-wave-canvas"></canvas>
+
+        <div class="creator-content">
+          <button type="button" id="creator-close" class="creator-close mono">close</button>
+
+          <div class="creator-kicker mono">VEIN / CREATOR MARK</div>
+
+          <!-- Drawn SVG Calligraphy Signature -->
+          <div class="creator-sig-wrap">
+            <svg
+              class="creator-svg"
+              viewBox="0 0 360 135"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-label="Arya signature"
+            >
+              <defs>
+                <linearGradient id="aryaStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stop-color="#a8a8a8" />
+                  <stop offset="50%" stop-color="#ffffff" />
+                  <stop offset="100%" stop-color="#9e9e9e" />
+                </linearGradient>
+                <filter id="softGlow" x="-10%" y="-10%" width="120%" height="120%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#ffffff" flood-opacity="0.22" />
+                </filter>
+              </defs>
+
+              <text
+                x="180"
+                y="78"
+                text-anchor="middle"
+                class="svg-arya-word"
+                fill="rgba(255,255,255,0.14)"
+                stroke="url(#aryaStroke)"
+                stroke-width="1.6"
+                filter="url(#softGlow)"
+              >
+                Arya
+              </text>
+
+              <path
+                class="sig-swoosh"
+                d="M 28 112 Q 180 96 332 110"
+                stroke="url(#aryaStroke)"
+                stroke-width="2.2"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+
+          <div class="creator-name mono">A R Y A</div>
+
+          <a
+            href="https://github.com/bigboi-alt"
+            target="_blank"
+            rel="noreferrer"
+            class="creator-gh mono"
+          >
+            github.com/bigboi-alt ↗
+          </a>
+
+          <div class="creator-foot mono">crafted with intent · VEIN</div>
+        </div>
+      </div>
+    </div>
 
     <script src="./app.js"></script>
   </body>

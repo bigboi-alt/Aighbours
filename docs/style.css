@@ -1,8 +1,8 @@
 :root,
 [data-mode='dark'] {
   --bg: #080808;
-  --surface: #0e0e0e;
-  --surface-hover: #141414;
+  --surface: #0f0f0f;
+  --surface-hover: #161616;
   --border: #1e1e1e;
   --border-strong: #323232;
   --text: #eceae4;
@@ -60,7 +60,6 @@ body {
   color: var(--blood);
 }
 
-/* Razor-thin bloodline progress rule */
 .bloodline-progress {
   position: fixed;
   top: 0;
@@ -72,7 +71,7 @@ body {
   transition: width 60ms linear;
 }
 
-/* Notion-clean Topbar */
+/* Topbar */
 .topbar {
   position: sticky;
   top: 0;
@@ -82,7 +81,7 @@ body {
 }
 
 .topbar-inner {
-  max-width: 860px;
+  max-width: 800px;
   margin: 0 auto;
   height: 48px;
   padding: 0 24px;
@@ -135,77 +134,51 @@ body {
   border-color: var(--border);
 }
 
-/* Editorial Page Container */
+/* Editorial Container */
 .page {
-  max-width: 860px;
+  max-width: 800px;
   margin: 0 auto;
-  padding: 36px 24px 72px;
+  padding: 28px 24px 68px;
   display: flex;
   flex-direction: column;
   gap: 32px;
 }
 
-/* Interactive ASCII Stage */
-.ascii-stage {
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--surface);
+/* Floating Glitching ASCII Art (no frame, no box) */
+.art-stage {
+  display: flex;
+  justify-content: flex-start;
+  padding: 8px 0 0;
   overflow: hidden;
+  user-select: none;
 }
 
-.ascii-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 7px 12px;
-  border-bottom: 1px solid var(--border);
-  font-size: 10px;
-  letter-spacing: 0.1em;
+.ascii-art {
+  font-size: 11px;
+  line-height: 1.12;
+  letter-spacing: 0.04em;
+  color: var(--text-soft);
+  white-space: pre;
+  cursor: default;
+}
+
+.ascii-art .b {
+  color: var(--blood);
+}
+
+.ascii-art .w {
+  color: var(--text);
+}
+
+.ascii-art .d {
   color: var(--text-muted);
 }
 
-.ascii-canvas {
-  display: block;
-  width: 100%;
-  padding: 14px 12px;
-  font-size: 11px;
-  line-height: 1.15;
-  letter-spacing: 0.08em;
-  color: var(--text-soft);
-  overflow: hidden;
-  user-select: none;
-  cursor: crosshair;
-  white-space: pre;
-}
-
-.ascii-canvas .hot {
-  color: var(--blood);
-  font-weight: 600;
-}
-
-.ascii-canvas .hi {
-  color: var(--text);
-}
-
-/* Notion Editorial Head */
+/* Editorial Document Head */
 .doc-head {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-}
-
-.doc-icon {
-  width: 44px;
-  height: 44px;
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text);
-  background: var(--surface);
+  gap: 15px;
 }
 
 .doc-kicker {
@@ -220,9 +193,9 @@ body {
 
 .doc-title {
   font-family: 'Instrument Serif', Georgia, serif;
-  font-size: clamp(2.4rem, 5.4vw, 3.6rem);
+  font-size: clamp(2.45rem, 5.5vw, 3.65rem);
   font-weight: 400;
-  line-height: 1.04;
+  line-height: 1.03;
   letter-spacing: -0.02em;
   color: var(--text);
 }
@@ -233,13 +206,13 @@ body {
 }
 
 .doc-lead {
-  max-width: 650px;
+  max-width: 630px;
   font-size: 15.5px;
   line-height: 1.65;
   color: var(--text-soft);
 }
 
-/* Primary Download Strip */
+/* Download Bar */
 .download-bar {
   display: flex;
   align-items: center;
@@ -311,8 +284,9 @@ body {
   font-size: 12px;
   color: var(--text-soft);
   text-decoration: none;
-  padding: 6px 4px;
+  padding: 4px 2px;
   border-bottom: 1px solid transparent;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
 .quiet-link:hover {
@@ -325,11 +299,10 @@ body {
   color: var(--text-muted);
 }
 
-/* Bloodline Rule */
 .blood-rule {
   border: none;
   height: 1px;
-  background: linear-gradient(to right, var(--blood) 0%, var(--border) 32%, var(--border) 100%);
+  background: linear-gradient(to right, var(--blood) 0%, var(--border) 30%, var(--border) 100%);
 }
 
 .hairline {
@@ -338,7 +311,7 @@ body {
   background: var(--border);
 }
 
-/* Notion Properties Table */
+/* Notion Properties */
 .props-table {
   display: flex;
   flex-direction: column;
@@ -347,7 +320,7 @@ body {
 
 .prop-row {
   display: grid;
-  grid-template-columns: 150px 1fr;
+  grid-template-columns: 130px 1fr;
   padding: 9px 4px;
   border-bottom: 1px solid var(--border);
   font-size: 12px;
@@ -359,41 +332,6 @@ body {
 
 .prop-val {
   color: var(--text);
-}
-
-/* Notion Callout + Live ASCII Pipeline */
-.callout {
-  border: 1px solid var(--border);
-  border-left: 2px solid var(--blood);
-  border-radius: 5px;
-  background: var(--surface);
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.callout-head {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-}
-
-.ascii-pipeline {
-  font-size: 11.5px;
-  line-height: 1.45;
-  color: var(--text);
-  overflow-x: auto;
-  padding: 10px 12px;
-  background: var(--bg);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-}
-
-.callout-note {
-  font-size: 13.5px;
-  color: var(--text-soft);
 }
 
 /* Notion Toggles */
@@ -451,28 +389,11 @@ body {
   flex: 1;
 }
 
-.toggle-tag {
-  font-size: 10.5px;
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  padding: 1px 7px;
-  border-radius: 3px;
-}
-
 .toggle-body {
   padding: 0 14px 14px 36px;
   font-size: 13.5px;
   color: var(--text-soft);
   line-height: 1.65;
-}
-
-.toggle-body code {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-  padding: 1px 5px;
-  border-radius: 3px;
-  background: var(--blood-soft);
-  color: var(--text);
 }
 
 /* Downloads Table */
@@ -490,7 +411,7 @@ body {
 
 .section-h2 {
   font-family: 'Instrument Serif', Georgia, serif;
-  font-size: 1.9rem;
+  font-size: 1.95rem;
   font-weight: 400;
   line-height: 1.1;
 }
@@ -541,22 +462,227 @@ body {
   color: var(--blood);
 }
 
+/* Footer & Built by Arya Signature Trigger */
 .footer {
-  padding-top: 16px;
+  padding-top: 22px;
   border-top: 1px solid var(--border);
   display: flex;
+  align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
+  gap: 16px;
+}
+
+.signature-trigger {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
   gap: 10px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 8px 16px 10px;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, transform 140ms ease;
+}
+
+.signature-trigger:hover {
+  border-color: var(--border-strong);
+  background: var(--surface);
+  transform: translateY(-1px);
+}
+
+.sig-label {
   font-size: 11px;
   color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.sig-script {
+  font-family: 'Caveat', cursive;
+  font-size: 25px;
+  line-height: 1;
+  color: var(--text);
+}
+
+.sig-underline {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 5px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--blood), transparent);
+  opacity: 0.65;
+}
+
+/* Creator Mark Modal (matching reference card + diagonal satin sheen) */
+.creator-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+
+.creator-backdrop.hidden {
+  display: none;
+}
+
+.creator-card {
+  position: relative;
+  width: 100%;
+  max-width: 600px;
+  min-height: 410px;
+  border: 1px solid #3a3a3a;
+  background:
+    linear-gradient(
+      128deg,
+      #0a0a0a 0%,
+      #161616 28%,
+      #272727 46%,
+      #121212 64%,
+      #090909 100%
+    );
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.pixel-wave-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.creator-content {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  padding: 36px 28px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.creator-close {
+  position: absolute;
+  top: 14px;
+  right: 18px;
+  background: transparent;
+  border: none;
+  color: #777777;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.creator-close:hover {
+  color: #ffffff;
+}
+
+.creator-kicker {
+  font-size: 10.5px;
+  letter-spacing: 0.24em;
+  color: #888888;
+  margin-bottom: 4px;
+}
+
+.creator-sig-wrap {
+  width: 100%;
+  max-width: 380px;
+}
+
+.creator-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.svg-arya-word {
+  font-family: 'Caveat', cursive;
+  font-size: 74px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  stroke-dasharray: 460;
+  stroke-dashoffset: 460;
+}
+
+.creator-card.open .svg-arya-word {
+  animation: drawSig 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.sig-swoosh {
+  stroke-dasharray: 340;
+  stroke-dashoffset: 340;
+}
+
+.creator-card.open .sig-swoosh {
+  animation: drawSwoosh 0.75s 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drawSig {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes drawSwoosh {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.creator-name {
+  font-size: 12px;
+  letter-spacing: 0.32em;
+  color: #e5e5e5;
+  margin-top: 2px;
+}
+
+.creator-gh {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 18px;
+  border: 1px solid #4c4c4c;
+  background: rgba(0, 0, 0, 0.4);
+  color: #e5e5e5;
+  text-decoration: none;
+  font-size: 11.5px;
+  transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+}
+
+.creator-gh:hover {
+  border-color: #ffffff;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.creator-foot {
+  margin-top: 8px;
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: #6f6f6f;
 }
 
 @media (max-width: 640px) {
   .prop-row {
-    grid-template-columns: 110px 1fr;
+    grid-template-columns: 100px 1fr;
   }
-  .ascii-canvas {
+  .ascii-art {
     font-size: 8.5px;
   }
 }

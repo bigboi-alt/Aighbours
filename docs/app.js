@@ -1,5 +1,5 @@
 (function () {
-  // 1. Theme toggle (Bloodline Dark <-> Notion Warm Paper)
+  // 1. Paper / Obsidian mode toggle
   var root = document.documentElement;
   var themeBtn = document.getElementById('theme-toggle');
   var savedMode = localStorage.getItem('vein_site_mode') || 'dark';
@@ -26,121 +26,284 @@
     { passive: true }
   );
 
-  // 3. Interactive ASCII Vein Field + VEIN Block Wordmark
-  var canvasEl = document.getElementById('ascii-canvas');
-  var toggleEl = document.getElementById('ascii-toggle');
-  var fpsEl = document.getElementById('ascii-fps');
+  // 3. Changing & Glitching Editorial ASCII Art (no frame, no buttons)
+  var artEl = document.getElementById('ascii-art');
 
-  var WORD = [
-    '██╗   ██╗███████╗██╗███╗   ██╗',
-    '██║   ██║██╔════╝██║████╗  ██║',
-    '██║   ██║█████╗  ██║██╔██╗ ██║',
-    '╚██╗ ██╔╝██╔══╝  ██║██║╚██╗██║',
-    ' ╚████╔╝ ███████╗██║██║ ╚████║',
-    '  ╚═══╝  ╚══════╝╚═╝╚═╝  ╚═══╝',
+  var SCENES = [
+    [
+      '               .         *            .        .          .      ',
+      '        .           /\\         .          /\\         .           ',
+      '               .   /  \\    .     /\\      /  \\             .      ',
+      '          /\\      / /\\ \\        /  \\    / /\\ \\      /\\           ',
+      '     ____/  \\____/ /  \\ \\______/ /\\ \\__/ /  \\ \\____/  \\____      ',
+      '         \\  /    \\ \\  / /      \\ \\/ /  \\ \\  / /    \\  /          ',
+      '          \\/      \\ \\/ /        \\  /    \\ \\/ /      \\/           ',
+      '               .   \\  /    .     \\/      \\  /             .      ',
+      '        .           \\/          .         \\/          .          ',
+      '               *         .            *        .                 ',
+    ],
+    [
+      '                 |                    |                    |     ',
+      '           .----(+)------------------(+)------------------(+).   ',
+      '          /      |         /\\         |         /\\         | \\   ',
+      '         |   ___ | ___    /  \\   ___  |  ___   /  \\   ___  |  |  ',
+      '         |  |   \\|/   |  / /\\ \\ |   \\ | /   | / /\\ \\ |   | |  |  ',
+      '         |  |   (+)   |  \\ \\/ / |   (+)     | \\ \\/ / |   | |  |  ',
+      '         |  |___/|\\___|   \\  /  |___/ | \\___|  \\  /  |___| |  |  ',
+      '          \\      |         \\/         |         \\/         | /   ',
+      '           `----(+)------------------(+)------------------(+)\'   ',
+      '                 |                    |                    |     ',
+    ],
+    [
+      '                        .       |       .                        ',
+      '                   .     \\      |      /     .                   ',
+      '              .           \\  .--+--.  /           .              ',
+      '         `----.____        \\/   |   \\/        ____.----\'         ',
+      '                   `---.___/   (+)   \\___---\'                    ',
+      '                   .---\'   \\   /|\\   /   `---.                   ',
+      '         .----\'             \\ / | \\ /             `----.         ',
+      '              `             / `--+--\' \\             \'            ',
+      '                   `       /     |     \\       \'                 ',
+      '                          \'      |      `                        ',
+    ],
+    [
+      '          _   _     _____     ___     _   _                      ',
+      '         | | | |   | ____|   |_ _|   | \\ | |                     ',
+      '         | | | |   |  _|      | |    |  \\| |                     ',
+      '         | |_| |   | |___     | |    | |\\  |                     ',
+      '          \\___/    |_____|   |___|   |_| \\_|                     ',
+      '         ───────┬──────────┬──────────┬───────                   ',
+      '                │          │          │                          ',
+      '             [cli]      [local]     [byok]                       ',
+      '                └──────────┼──────────┘                          ',
+      '                           ▼                                     ',
+    ],
   ];
 
-  var COLS = 74;
-  var ROWS = 12;
-  var GLYPHS = [' ', ' ', '·', '·', '─', '┼', '░', '▒'];
-  var pointer = { x: -10, y: -10, active: false };
-  var running = true;
-  var tick = 0;
+  var GLITCH_CHARS = '!@#$%^&*+=-~?/\\|░▒▓█<>{}[]';
+  var sceneIdx = 0;
+  var nextSceneIdx = 1;
+  var frameTick = 0;
+  var glitchBurst = 0;
+  var mouseCol = -1;
+  var mouseRow = -1;
 
-  canvasEl.addEventListener('mousemove', function (e) {
-    var rect = canvasEl.getBoundingClientRect();
-    pointer.x = ((e.clientX - rect.left) / rect.width) * COLS;
-    pointer.y = ((e.clientY - rect.top) / rect.height) * ROWS;
-    pointer.active = true;
+  artEl.addEventListener('mousemove', function (e) {
+    var rect = artEl.getBoundingClientRect();
+    mouseCol = Math.floor(((e.clientX - rect.left) / rect.width) * 66);
+    mouseRow = Math.floor(((e.clientY - rect.top) / rect.height) * 10);
+    glitchBurst = Math.max(glitchBurst, 5);
   });
 
-  canvasEl.addEventListener('mouseleave', function () {
-    pointer.active = false;
+  artEl.addEventListener('mouseleave', function () {
+    mouseCol = -1;
+    mouseRow = -1;
   });
 
-  toggleEl.addEventListener('click', function () {
-    running = !running;
-    toggleEl.textContent = running ? 'ascii: live' : 'ascii: paused';
-    fpsEl.textContent = running ? 'STREAM // ACTIVE' : 'STREAM // PAUSED';
-  });
-
-  function esc(ch) {
+  function escHtml(ch) {
     if (ch === '<') return '&lt;';
     if (ch === '>') return '&gt;';
     if (ch === '&') return '&amp;';
     return ch;
   }
 
-  function renderAscii() {
-    var wordTop = Math.floor((ROWS - WORD.length) / 2);
-    var wordLeft = Math.floor((COLS - WORD[0].length) / 2);
-    var pulseX = ((tick * 0.75) % (COLS + 16)) - 8;
-    var lines = [];
+  function renderArt() {
+    var cur = SCENES[sceneIdx];
+    var nxt = SCENES[nextSceneIdx];
+    var rows = cur.length;
+    var cols = cur[0].length;
+    var morphing = frameTick % 68 > 54;
+    var morphProgress = morphing ? ((frameTick % 68) - 54) / 14 : 0;
 
-    for (var y = 0; y < ROWS; y++) {
-      var line = '';
-      var wordRow = y - wordTop;
-      var wordStr = wordRow >= 0 && wordRow < WORD.length ? WORD[wordRow] : null;
+    if (frameTick % 68 === 0 && frameTick > 0) {
+      sceneIdx = nextSceneIdx;
+      nextSceneIdx = (nextSceneIdx + 1) % SCENES.length;
+      glitchBurst = 8;
+    }
 
-      for (var x = 0; x < COLS; x++) {
-        var wc = wordStr && x >= wordLeft && x < wordLeft + wordStr.length ? wordStr[x - wordLeft] : ' ';
-        var dx = x - pointer.x;
-        var dy = (y - pointer.y) * 1.9;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        var ripple = pointer.active && dist < 5.5 ? Math.sin(dist * 1.6 - tick * 0.35) : 0;
+    if (frameTick % 23 === 0) {
+      glitchBurst = 4;
+    }
 
-        if (wc !== ' ') {
-          var isPulse = Math.abs(x - pulseX) < 3 || (pointer.active && dist < 4.2);
-          line += isPulse ? '<span class="hot">' + esc(wc) + '</span>' : '<span class="hi">' + esc(wc) + '</span>';
-        } else if (pointer.active && dist < 4.8 && ripple > 0.15) {
-          line += '<span class="hot">+</span>';
+    var rowShift = {};
+    if (glitchBurst > 0) {
+      var r1 = Math.floor(Math.random() * rows);
+      var r2 = Math.floor(Math.random() * rows);
+      rowShift[r1] = Math.random() > 0.5 ? 2 : -2;
+      rowShift[r2] = Math.random() > 0.5 ? 1 : -1;
+      glitchBurst -= 1;
+    }
+
+    var htmlLines = [];
+    for (var y = 0; y < rows; y++) {
+      var shift = rowShift[y] || 0;
+      var lineOut = '';
+      for (var x = 0; x < cols; x++) {
+        var sx = x - shift;
+        var curLine = cur[y] || '';
+        var nxtLine = nxt[y] || '';
+        var baseChar = sx >= 0 && sx < curLine.length ? curLine[sx] : ' ';
+        var targetChar = x < nxtLine.length ? nxtLine[x] : ' ';
+        var ch = baseChar;
+
+        if (morphing) {
+          var diag = (x / cols + y / rows) * 0.5;
+          if (morphProgress > diag) {
+            ch = Math.abs(morphProgress - diag) < 0.08 ? GLITCH_CHARS[(x + y + frameTick) % GLITCH_CHARS.length] : targetChar;
+          }
+        }
+
+        var nearPointer = mouseCol >= 0 && Math.abs(x - mouseCol) <= 3 && Math.abs(y - mouseRow) <= 1;
+        var isGlitchCell =
+          (shift !== 0 && ch !== ' ' && Math.random() < 0.24) ||
+          (nearPointer && Math.random() < 0.38);
+
+        if (isGlitchCell) {
+          var gc = GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
+          lineOut += '<span class="b">' + escHtml(gc) + '</span>';
+        } else if (ch === '+' || ch === '*' || ch === '▼') {
+          lineOut += '<span class="b">' + escHtml(ch) + '</span>';
+        } else if (ch === '(' || ch === ')' || ch === '|' || ch === '█') {
+          lineOut += '<span class="w">' + escHtml(ch) + '</span>';
+        } else if (ch === '.' || ch === '·') {
+          lineOut += '<span class="d">' + escHtml(ch) + '</span>';
         } else {
-          var wave =
-            Math.sin(x * 0.22 + tick * 0.12) +
-            Math.cos(y * 0.75 - tick * 0.08) +
-            Math.sin((x + y) * 0.18 - tick * 0.1);
-          var idx = Math.floor(((wave + 3) / 6) * GLYPHS.length);
-          idx = Math.max(0, Math.min(GLYPHS.length - 1, idx));
-          var ch = GLYPHS[idx];
-          if (Math.abs(x - pulseX) < 1.2 && y % 2 === 0) {
-            line += '<span class="hot">─</span>';
-          } else {
-            line += ch;
+          lineOut += escHtml(ch);
+        }
+      }
+      htmlLines.push(lineOut);
+    }
+    artEl.innerHTML = htmlLines.join('\n');
+    frameTick += 1;
+  }
+
+  renderArt();
+  setInterval(renderArt, 95);
+
+  // 4. Arya Creator Mark Card + Top-Left to Bottom-Right Pixel Tidal Wave
+  var triggerBtn = document.getElementById('creator-trigger');
+  var modal = document.getElementById('creator-modal');
+  var card = document.getElementById('creator-card');
+  var closeBtn = document.getElementById('creator-close');
+  var waveCanvas = document.getElementById('pixel-wave-canvas');
+  var waveAnimId = null;
+
+  function triggerPixelTidalWave() {
+    var rect = card.getBoundingClientRect();
+    var w = Math.max(300, Math.floor(rect.width));
+    var h = Math.max(200, Math.floor(rect.height));
+    waveCanvas.width = w;
+    waveCanvas.height = h;
+
+    var ctx = waveCanvas.getContext('2d');
+    if (!ctx) return;
+
+    if (waveAnimId) cancelAnimationFrame(waveAnimId);
+
+    var cell = 10;
+    var cols = Math.ceil(w / cell);
+    var rows = Math.ceil(h / cell);
+    var maxDist = cols + rows;
+    var start = performance.now();
+    var duration = 1050;
+
+    function step(now) {
+      var t = (now - start) / duration;
+      ctx.clearRect(0, 0, w, h);
+
+      if (t >= 1.15) {
+        waveAnimId = null;
+        return;
+      }
+
+      var front = t * (maxDist + 16) - 6;
+
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          // Top-left (0,0) -> Bottom-right (cols,rows) diagonal tidal crest
+          var d = c + r;
+          var delta = front - d;
+          if (delta > 0 && delta < 14) {
+            var strength = Math.sin((delta / 14) * Math.PI);
+            var swingX = Math.sin(t * 14 + r * 0.45) * 4 * strength;
+            var swingY = Math.cos(t * 12 + c * 0.45) * 4 * strength;
+            var size = Math.max(2, (cell - 2) * strength);
+
+            // Alternating crisp white, matte silver, and razor blood-red crest pixels
+            var n = (c * 31 + r * 17) % 19;
+            if (n === 0) {
+              ctx.fillStyle = 'rgba(217, 38, 56, ' + (0.85 * strength).toFixed(2) + ')';
+            } else if (n < 7) {
+              ctx.fillStyle = 'rgba(255, 255, 255, ' + (0.55 * strength).toFixed(2) + ')';
+            } else {
+              ctx.fillStyle = 'rgba(130, 130, 130, ' + (0.28 * strength).toFixed(2) + ')';
+            }
+
+            ctx.fillRect(
+              c * cell + swingX + (cell - size) * 0.5,
+              r * cell + swingY + (cell - size) * 0.5,
+              size,
+              size
+            );
           }
         }
       }
-      lines.push(line);
+
+      waveAnimId = requestAnimationFrame(step);
     }
 
-    canvasEl.innerHTML = lines.join('\n');
+    waveAnimId = requestAnimationFrame(step);
   }
 
-  renderAscii();
-  setInterval(function () {
-    if (!running) return;
-    tick += 1;
-    renderAscii();
-  }, 85);
-
-  // 4. Live ASCII Peer Context Bus Simulation
-  var pipeEl = document.getElementById('ascii-pipeline');
-  var pipeStep = 0;
-  var frames = [
-    '  [opencode] ──(diff: src/lib.rs)──▶  [peer bus]  ··············▶  [atlas]   idle',
-    '  [opencode] ·····················▶  [peer bus]  ──(context)──▶  [atlas]   reviewing',
-    '  [opencode] ·····················▶  [peer bus]  ◀─(handoff)───  [atlas]   verified',
-    '  [opencode] ──(tests pass 100%)──▶  [peer bus]  ──(sync ok)──▶  [drift]   ollama ready',
-  ];
-  function renderPipe() {
-    var cur = frames[pipeStep % frames.length];
-    pipeEl.textContent =
-      'WORKSPACE: ./aiboughers   ROLE BAR: [OpenCode:cli] [Atlas:architect] [Drift:local]\n' +
-      '─────────────────────────────────────────────────────────────────────────────────\n' +
-      cur;
-    pipeStep += 1;
+  function openCreatorCard() {
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden', 'false');
+    card.classList.remove('open');
+    void card.offsetWidth;
+    card.classList.add('open');
+    triggerPixelTidalWave();
   }
-  renderPipe();
-  setInterval(renderPipe, 1800);
+
+  function closeCreatorCard() {
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden', 'true');
+    card.classList.remove('open');
+    if (waveAnimId) {
+      cancelAnimationFrame(waveAnimId);
+      waveAnimId = null;
+    }
+  }
+
+  triggerBtn.addEventListener('click', openCreatorCard);
+  closeBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    closeCreatorCard();
+  });
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) closeCreatorCard();
+  });
+
+  // Touching / clicking / hovering the card fires the top-left -> bottom-right pixel tidal wave
+  var lastWaveAt = 0;
+  function maybeWave() {
+    var now = Date.now();
+    if (now - lastWaveAt > 420) {
+      lastWaveAt = now;
+      triggerPixelTidalWave();
+    }
+  }
+  card.addEventListener('mouseenter', maybeWave);
+  card.addEventListener('touchstart', maybeWave, { passive: true });
+  card.addEventListener('click', function (e) {
+    if (e.target.closest('a') || e.target.closest('button')) return;
+    triggerPixelTidalWave();
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+      closeCreatorCard();
+    }
+  });
 
   // 5. GitHub Releases Auto-Sync
   function detectRepo() {
@@ -188,8 +351,7 @@
 
   function updatePrimaryCta(os) {
     selectedOs = os;
-    var tabs = document.querySelectorAll('.os-tab');
-    tabs.forEach(function (t) {
+    document.querySelectorAll('.os-tab').forEach(function (t) {
       t.classList.toggle('active', t.getAttribute('data-os') === os);
     });
 
@@ -204,8 +366,10 @@
 
     if (target) {
       btn.href = target.browser_download_url;
-      label.textContent = 'Download for ' + os.charAt(0).toUpperCase() + os.slice(1) + ' (' + cachedTag + ')';
-      meta.textContent = target.name + ' · ' + formatBytes(target.size) + ' · direct github release';
+      label.textContent =
+        'Download for ' + os.charAt(0).toUpperCase() + os.slice(1) + ' (' + cachedTag + ')';
+      meta.textContent =
+        target.name + ' · ' + formatBytes(target.size) + ' · direct github release';
     } else {
       btn.href = releasesPage;
       label.textContent = 'Download Latest (' + cachedTag + ')';
@@ -229,7 +393,7 @@
       var date = rel.published_at ? rel.published_at.slice(0, 10) : 'latest';
 
       document.getElementById('nav-version').textContent = cachedTag;
-      document.getElementById('release-badge').textContent = 'LATEST ' + cachedTag + ' · ' + date;
+      document.getElementById('release-badge').textContent = cachedTag + ' · ' + date;
       document.getElementById('stat-version').textContent = cachedTag;
       document.getElementById('stat-date').textContent = date;
 
@@ -262,7 +426,9 @@
           '<div class="release-row-left"><span class="release-row-title">' +
           row.title +
           '</span><span class="release-row-meta mono">' +
-          (row.asset ? row.asset.name + ' · ' + formatBytes(row.asset.size) : 'view on github releases') +
+          (row.asset
+            ? row.asset.name + ' · ' + formatBytes(row.asset.size)
+            : 'view on github releases') +
           '</span></div><span class="release-row-dl mono">' +
           (row.asset ? 'download ↓' : 'open ↗') +
           '</span>';
@@ -270,7 +436,6 @@
       });
     })
     .catch(function () {
-      document.getElementById('release-badge').textContent = 'GITHUB RELEASES READY';
       document.getElementById('primary-download').href = releasesPage;
     });
 })();
