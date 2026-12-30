@@ -144,34 +144,41 @@ body {
   gap: 32px;
 }
 
-/* Floating Glitching ASCII Art (no frame, no box) */
+/* Centered Hand-Drawn Brush Art Stage */
 .art-stage {
   display: flex;
-  justify-content: flex-start;
-  padding: 8px 0 0;
-  overflow: hidden;
+  justify-content: center;
+  align-items: center;
+  padding: 26px 0 6px;
   user-select: none;
 }
 
-.ascii-art {
-  font-size: 11px;
-  line-height: 1.12;
-  letter-spacing: 0.04em;
-  color: var(--text-soft);
-  white-space: pre;
-  cursor: default;
+.brush-stage {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  justify-content: center;
+  cursor: pointer;
 }
 
-.ascii-art .b {
-  color: var(--blood);
+.vein-art {
+  width: 100%;
+  height: auto;
+  overflow: visible;
 }
 
-.ascii-art .w {
-  color: var(--text);
+.art-main path {
+  stroke: var(--text);
+  fill: none;
 }
 
-.ascii-art .d {
-  color: var(--text-muted);
+.art-blood path {
+  stroke: var(--blood);
+  fill: none;
+}
+
+.art-layer {
+  transition: transform 45ms steps(2);
 }
 
 /* Editorial Document Head */

@@ -43,9 +43,92 @@
     </header>
 
     <main class="page">
-      <!-- Floating Changing & Glitching ASCII Art (no terminal frame) -->
-      <section class="art-stage" aria-hidden="true">
-        <pre id="ascii-art" class="ascii-art mono"></pre>
+      <!-- Centered Hand-Drawn Glitching VEIN Brush Art -->
+      <section class="art-stage" aria-label="VEIN hand-drawn artwork">
+        <div id="brush-stage" class="brush-stage">
+          <svg
+            id="vein-art"
+            class="vein-art"
+            viewBox="0 0 560 190"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <filter id="chalk-brush" x="-8%" y="-8%" width="116%" height="116%">
+                <feTurbulence
+                  id="chalk-noise"
+                  type="fractalNoise"
+                  baseFrequency="0.045"
+                  numOctaves="3"
+                  seed="7"
+                  result="noise"
+                />
+                <feDisplacementMap
+                  in="SourceGraphic"
+                  in2="noise"
+                  scale="4.2"
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                />
+              </filter>
+
+              <clipPath id="slice-top">
+                <rect x="0" y="0" width="560" height="64" />
+              </clipPath>
+              <clipPath id="slice-mid">
+                <rect x="0" y="64" width="560" height="60" />
+              </clipPath>
+              <clipPath id="slice-bot">
+                <rect x="0" y="124" width="560" height="66" />
+              </clipPath>
+            </defs>
+
+            <!-- Reusable raw hand-scrawled VEIN strokes -->
+            <g id="vein-glyphs-def" style="display: none">
+              <!-- V: tall energetic diagonal slash -->
+              <path
+                d="M 88 38 C 99 76, 114 118, 128 158 C 136 125, 152 72, 174 28"
+                stroke-width="15"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- E: angled street-tag E with overlapping strokes -->
+              <path
+                d="M 206 44 C 202 82, 198 118, 200 150 M 196 48 C 220 42, 244 38, 268 35 M 198 96 C 218 92, 236 89, 254 86 M 196 148 C 222 145, 246 140, 272 132"
+                stroke-width="13.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- I: jagged vertical stroke + rough serifs -->
+              <path
+                d="M 318 32 C 314 74, 310 116, 308 156 M 294 38 C 310 34, 328 32, 342 32 M 288 154 C 306 153, 324 150, 340 147"
+                stroke-width="13.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <!-- N: wild oversized diagonal N -->
+              <path
+                d="M 374 158 C 378 114, 384 68, 390 26 C 412 72, 434 114, 456 150 C 462 108, 470 64, 480 22"
+                stroke-width="14.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </g>
+
+            <!-- Bloodline glitch ghost layer -->
+            <g
+              id="art-ghost-blood"
+              class="art-layer art-blood"
+              filter="url(#chalk-brush)"
+              opacity="0"
+            ></g>
+
+            <!-- Three horizontal glitchable slices -->
+            <g id="art-slice-top" class="art-layer art-main" clip-path="url(#slice-top)" filter="url(#chalk-brush)"></g>
+            <g id="art-slice-mid" class="art-layer art-main" clip-path="url(#slice-mid)" filter="url(#chalk-brush)"></g>
+            <g id="art-slice-bot" class="art-layer art-main" clip-path="url(#slice-bot)" filter="url(#chalk-brush)"></g>
+          </svg>
+        </div>
       </section>
 
       <!-- Editorial Document Header -->

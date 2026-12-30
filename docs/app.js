@@ -26,159 +26,97 @@
     { passive: true }
   );
 
-  // 3. Changing & Glitching Editorial ASCII Art (no frame, no buttons)
-  var artEl = document.getElementById('ascii-art');
+  // 3. Hand-Drawn Chalk/Brush VEIN Art with Changing Variants & Glitch Slices
+  var brushStage = document.getElementById('brush-stage');
+  var glyphDef = document.getElementById('vein-glyphs-def');
+  var sliceTop = document.getElementById('art-slice-top');
+  var sliceMid = document.getElementById('art-slice-mid');
+  var sliceBot = document.getElementById('art-slice-bot');
+  var ghostBlood = document.getElementById('art-ghost-blood');
+  var chalkNoise = document.getElementById('chalk-noise');
 
-  var SCENES = [
+  var VARIANTS = [
     [
-      '               .         *            .        .          .      ',
-      '        .           /\\         .          /\\         .           ',
-      '               .   /  \\    .     /\\      /  \\             .      ',
-      '          /\\      / /\\ \\        /  \\    / /\\ \\      /\\           ',
-      '     ____/  \\____/ /  \\ \\______/ /\\ \\__/ /  \\ \\____/  \\____      ',
-      '         \\  /    \\ \\  / /      \\ \\/ /  \\ \\  / /    \\  /          ',
-      '          \\/      \\ \\/ /        \\  /    \\ \\/ /      \\/           ',
-      '               .   \\  /    .     \\/      \\  /             .      ',
-      '        .           \\/          .         \\/          .          ',
-      '               *         .            *        .                 ',
+      'M 88 38 C 99 76, 114 118, 128 158 C 136 125, 152 72, 174 28',
+      'M 206 44 C 202 82, 198 118, 200 150 M 196 48 C 220 42, 244 38, 268 35 M 198 96 C 218 92, 236 89, 254 86 M 196 148 C 222 145, 246 140, 272 132',
+      'M 318 32 C 314 74, 310 116, 308 156 M 294 38 C 310 34, 328 32, 342 32 M 288 154 C 306 153, 324 150, 340 147',
+      'M 374 158 C 378 114, 384 68, 390 26 C 412 72, 434 114, 456 150 C 462 108, 470 64, 480 22',
     ],
     [
-      '                 |                    |                    |     ',
-      '           .----(+)------------------(+)------------------(+).   ',
-      '          /      |         /\\         |         /\\         | \\   ',
-      '         |   ___ | ___    /  \\   ___  |  ___   /  \\   ___  |  |  ',
-      '         |  |   \\|/   |  / /\\ \\ |   \\ | /   | / /\\ \\ |   | |  |  ',
-      '         |  |   (+)   |  \\ \\/ / |   (+)     | \\ \\/ / |   | |  |  ',
-      '         |  |___/|\\___|   \\  /  |___/ | \\___|  \\  /  |___| |  |  ',
-      '          \\      |         \\/         |         \\/         | /   ',
-      '           `----(+)------------------(+)------------------(+)\'   ',
-      '                 |                    |                    |     ',
+      'M 82 32 C 98 78, 115 122, 131 162 C 142 120, 158 68, 178 24',
+      'M 210 38 C 204 78, 196 122, 196 154 M 192 42 C 218 36, 248 34, 272 32 M 196 94 C 220 90, 238 86, 258 84 M 192 152 C 220 148, 248 144, 276 138',
+      'M 322 28 C 316 74, 310 118, 304 160 M 292 32 C 312 30, 332 28, 346 28 M 286 156 C 306 156, 326 152, 344 150',
+      'M 370 162 C 376 112, 382 64, 392 22 C 414 70, 436 116, 454 154 C 464 108, 474 62, 486 20',
     ],
     [
-      '                        .       |       .                        ',
-      '                   .     \\      |      /     .                   ',
-      '              .           \\  .--+--.  /           .              ',
-      '         `----.____        \\/   |   \\/        ____.----\'         ',
-      '                   `---.___/   (+)   \\___---\'                    ',
-      '                   .---\'   \\   /|\\   /   `---.                   ',
-      '         .----\'             \\ / | \\ /             `----.         ',
-      '              `             / `--+--\' \\             \'            ',
-      '                   `       /     |     \\       \'                 ',
-      '                          \'      |      `                        ',
-    ],
-    [
-      '          _   _     _____     ___     _   _                      ',
-      '         | | | |   | ____|   |_ _|   | \\ | |                     ',
-      '         | | | |   |  _|      | |    |  \\| |                     ',
-      '         | |_| |   | |___     | |    | |\\  |                     ',
-      '          \\___/    |_____|   |___|   |_| \\_|                     ',
-      '         ───────┬──────────┬──────────┬───────                   ',
-      '                │          │          │                          ',
-      '             [cli]      [local]     [byok]                       ',
-      '                └──────────┼──────────┘                          ',
-      '                           ▼                                     ',
+      'M 92 42 C 102 80, 114 116, 126 154 C 138 122, 152 76, 170 32',
+      'M 204 48 C 200 84, 198 116, 202 146 M 198 52 C 222 46, 242 42, 266 40 M 199 98 C 216 95, 234 92, 252 90 M 198 145 C 222 142, 246 136, 268 128',
+      'M 316 36 C 313 76, 311 114, 310 152 M 298 40 C 312 38, 326 36, 338 36 M 290 150 C 308 149, 324 146, 336 144',
+      'M 376 154 C 380 112, 386 72, 390 30 C 412 74, 432 112, 458 146 C 464 106, 470 66, 476 26',
     ],
   ];
 
-  var GLITCH_CHARS = '!@#$%^&*+=-~?/\\|░▒▓█<>{}[]';
-  var sceneIdx = 0;
-  var nextSceneIdx = 1;
-  var frameTick = 0;
-  var glitchBurst = 0;
-  var mouseCol = -1;
-  var mouseRow = -1;
-
-  artEl.addEventListener('mousemove', function (e) {
-    var rect = artEl.getBoundingClientRect();
-    mouseCol = Math.floor(((e.clientX - rect.left) / rect.width) * 66);
-    mouseRow = Math.floor(((e.clientY - rect.top) / rect.height) * 10);
-    glitchBurst = Math.max(glitchBurst, 5);
-  });
-
-  artEl.addEventListener('mouseleave', function () {
-    mouseCol = -1;
-    mouseRow = -1;
-  });
-
-  function escHtml(ch) {
-    if (ch === '<') return '&lt;';
-    if (ch === '>') return '&gt;';
-    if (ch === '&') return '&amp;';
-    return ch;
+  function applyVariant(idx) {
+    var paths = glyphDef.querySelectorAll('path');
+    var v = VARIANTS[idx % VARIANTS.length];
+    for (var i = 0; i < paths.length; i++) {
+      paths[i].setAttribute('d', v[i]);
+    }
+    var markup = glyphDef.innerHTML;
+    sliceTop.innerHTML = markup;
+    sliceMid.innerHTML = markup;
+    sliceBot.innerHTML = markup;
+    ghostBlood.innerHTML = markup;
   }
 
-  function renderArt() {
-    var cur = SCENES[sceneIdx];
-    var nxt = SCENES[nextSceneIdx];
-    var rows = cur.length;
-    var cols = cur[0].length;
-    var morphing = frameTick % 68 > 54;
-    var morphProgress = morphing ? ((frameTick % 68) - 54) / 14 : 0;
+  var artVariant = 0;
+  var artGlitchTicks = 0;
+  applyVariant(0);
 
-    if (frameTick % 68 === 0 && frameTick > 0) {
-      sceneIdx = nextSceneIdx;
-      nextSceneIdx = (nextSceneIdx + 1) % SCENES.length;
-      glitchBurst = 8;
-    }
-
-    if (frameTick % 23 === 0) {
-      glitchBurst = 4;
-    }
-
-    var rowShift = {};
-    if (glitchBurst > 0) {
-      var r1 = Math.floor(Math.random() * rows);
-      var r2 = Math.floor(Math.random() * rows);
-      rowShift[r1] = Math.random() > 0.5 ? 2 : -2;
-      rowShift[r2] = Math.random() > 0.5 ? 1 : -1;
-      glitchBurst -= 1;
-    }
-
-    var htmlLines = [];
-    for (var y = 0; y < rows; y++) {
-      var shift = rowShift[y] || 0;
-      var lineOut = '';
-      for (var x = 0; x < cols; x++) {
-        var sx = x - shift;
-        var curLine = cur[y] || '';
-        var nxtLine = nxt[y] || '';
-        var baseChar = sx >= 0 && sx < curLine.length ? curLine[sx] : ' ';
-        var targetChar = x < nxtLine.length ? nxtLine[x] : ' ';
-        var ch = baseChar;
-
-        if (morphing) {
-          var diag = (x / cols + y / rows) * 0.5;
-          if (morphProgress > diag) {
-            ch = Math.abs(morphProgress - diag) < 0.08 ? GLITCH_CHARS[(x + y + frameTick) % GLITCH_CHARS.length] : targetChar;
-          }
-        }
-
-        var nearPointer = mouseCol >= 0 && Math.abs(x - mouseCol) <= 3 && Math.abs(y - mouseRow) <= 1;
-        var isGlitchCell =
-          (shift !== 0 && ch !== ' ' && Math.random() < 0.24) ||
-          (nearPointer && Math.random() < 0.38);
-
-        if (isGlitchCell) {
-          var gc = GLITCH_CHARS[Math.floor(Math.random() * GLITCH_CHARS.length)];
-          lineOut += '<span class="b">' + escHtml(gc) + '</span>';
-        } else if (ch === '+' || ch === '*' || ch === '▼') {
-          lineOut += '<span class="b">' + escHtml(ch) + '</span>';
-        } else if (ch === '(' || ch === ')' || ch === '|' || ch === '█') {
-          lineOut += '<span class="w">' + escHtml(ch) + '</span>';
-        } else if (ch === '.' || ch === '·') {
-          lineOut += '<span class="d">' + escHtml(ch) + '</span>';
-        } else {
-          lineOut += escHtml(ch);
-        }
-      }
-      htmlLines.push(lineOut);
-    }
-    artEl.innerHTML = htmlLines.join('\n');
-    frameTick += 1;
+  function triggerArtGlitch(durationTicks) {
+    artGlitchTicks = Math.max(artGlitchTicks, durationTicks || 6);
   }
 
-  renderArt();
-  setInterval(renderArt, 95);
+  brushStage.addEventListener('mouseenter', function () {
+    triggerArtGlitch(7);
+  });
+  brushStage.addEventListener('click', function () {
+    artVariant = (artVariant + 1) % VARIANTS.length;
+    applyVariant(artVariant);
+    triggerArtGlitch(9);
+  });
+
+  var artClock = 0;
+  setInterval(function () {
+    artClock += 1;
+
+    if (artClock % 34 === 0) {
+      artVariant = (artVariant + 1) % VARIANTS.length;
+      applyVariant(artVariant);
+      chalkNoise.setAttribute('seed', String((artClock % 40) + 1));
+      triggerArtGlitch(6);
+    }
+
+    if (artGlitchTicks > 0) {
+      var txTop = (Math.random() - 0.5) * 14;
+      var txMid = (Math.random() - 0.5) * 24;
+      var txBot = (Math.random() - 0.5) * 12;
+      sliceTop.setAttribute('transform', 'translate(' + txTop.toFixed(1) + ', 0)');
+      sliceMid.setAttribute('transform', 'translate(' + txMid.toFixed(1) + ', 0)');
+      sliceBot.setAttribute('transform', 'translate(' + txBot.toFixed(1) + ', 0)');
+      ghostBlood.setAttribute('opacity', (0.35 + Math.random() * 0.45).toFixed(2));
+      ghostBlood.setAttribute(
+        'transform',
+        'translate(' + ((Math.random() - 0.5) * 16).toFixed(1) + ', ' + ((Math.random() - 0.5) * 5).toFixed(1) + ')'
+      );
+      artGlitchTicks -= 1;
+    } else {
+      sliceTop.setAttribute('transform', 'translate(0, 0)');
+      sliceMid.setAttribute('transform', 'translate(0, 0)');
+      sliceBot.setAttribute('transform', 'translate(0, 0)');
+      ghostBlood.setAttribute('opacity', '0');
+    }
+  }, 80);
 
   // 4. Arya Creator Mark Card + Top-Left to Bottom-Right Pixel Tidal Wave
   var triggerBtn = document.getElementById('creator-trigger');
