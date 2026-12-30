@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VEIN — Multi-Agent Workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header class="header">
+      <div class="brand">
+        <div class="mark">&lt;&gt;</div>
+        <div>
+          <div class="brand-name">VEIN</div>
+          <div class="brand-sub">MULTI-AGENT WORKSPACE</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a href="#downloads" class="btn">downloads</a>
+        <a href="#architecture" class="btn">features</a>
+        <a id="repo-link" href="https://github.com/bigboi-alt/vein" target="_blank" rel="noreferrer" class="btn">
+          github
+        </a>
+      </nav>
+    </header>
+
+    <main class="container">
+      <section class="grid">
+        <!-- Left Column -->
+        <div class="col">
+          <div class="card hero-card">
+            <div class="micro" id="release-badge">LATEST RELEASE · CHECKING GITHUB...</div>
+            <h1 class="hero-title">VEIN</h1>
+            <p class="hero-desc">
+              Matte minimal desktop terminal for multi-agent workflows. Run OpenCode, local Ollama models, MCP servers, and your own API keys in one workspace.
+            </p>
+
+            <div class="cta-row">
+              <a id="primary-download" href="#downloads" class="btn-solid">
+                DOWNLOAD LATEST
+              </a>
+              <a id="all-releases-link" href="https://github.com/bigboi-alt/vein/releases" target="_blank" rel="noreferrer" class="btn">
+                all releases
+              </a>
+            </div>
+
+            <div class="micro" id="primary-asset-meta">
+              auto-synced with github actions · windows, macos, linux
+            </div>
+          </div>
+
+          <div class="stats">
+            <div class="stat">
+              <div class="micro">VERSION</div>
+              <div class="stat-val" id="stat-version">—</div>
+              <div class="stat-sub" id="stat-date">github releases</div>
+            </div>
+            <div class="stat">
+              <div class="micro">PLATFORMS</div>
+              <div class="stat-val">3</div>
+              <div class="stat-sub">win / mac / linux</div>
+            </div>
+            <div class="stat">
+              <div class="micro">STORAGE</div>
+              <div class="stat-val">0</div>
+              <div class="stat-sub">100% local · free</div>
+            </div>
+          </div>
+
+          <div id="architecture" class="section-block">
+            <div class="section-head">
+              <div class="section-title">what's inside</div>
+              <div class="section-sub">no cloud account, no telemetry, portable keys</div>
+            </div>
+            <div class="feature-grid">
+              <div class="feature-box">
+                <div class="feature-title">top role bar</div>
+                <div class="feature-text">See every open agent, rename inline, assign roles, and pin panes side-by-side.</div>
+              </div>
+              <div class="feature-box">
+                <div class="feature-title">opencode + pty</div>
+                <div class="feature-text">Real embedded terminal for opencode, claude code, codex, or shell with peer sharing.</div>
+              </div>
+              <div class="feature-box">
+                <div class="feature-title">skills &amp; mcps</div>
+                <div class="feature-text">Input markdown skills, connect stdio/http mcp tools, and transport aes-256 key bundles.</div>
+              </div>
+              <div class="feature-box">
+                <div class="feature-title">multi-folder</div>
+                <div class="feature-text">Launch with zero folders, a single repo, or multiple directories together.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col" id="downloads">
+          <div class="card side-card">
+            <div class="side-head">
+              <div>
+                <div class="section-title">direct downloads</div>
+                <div class="section-sub">auto-updated from github actions</div>
+              </div>
+              <span class="micro" id="detected-os">OS: AUTO</span>
+            </div>
+
+            <div class="download-list" id="platform-list">
+              <div class="dl-row">
+                <div>
+                  <div class="dl-name">windows x64</div>
+                  <div class="dl-meta">loading latest .zip / .exe / .msi...</div>
+                </div>
+                <span class="dl-arrow">&gt;</span>
+              </div>
+              <div class="dl-row">
+                <div>
+                  <div class="dl-name">macos universal</div>
+                  <div class="dl-meta">loading latest .dmg / .tar.gz...</div>
+                </div>
+                <span class="dl-arrow">&gt;</span>
+              </div>
+              <div class="dl-row">
+                <div>
+                  <div class="dl-name">linux x64</div>
+                  <div class="dl-meta">loading latest .AppImage / .deb...</div>
+                </div>
+                <span class="dl-arrow">&gt;</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card side-card">
+            <div class="side-head">
+              <div>
+                <div class="section-title">build targets</div>
+                <div class="section-sub">tauri v2 native binaries</div>
+              </div>
+            </div>
+
+            <div class="squad-grid">
+              <div class="squad-item">
+                <span class="sq-badge">W</span>
+                <div>
+                  <div class="dl-name">Windows</div>
+                  <div class="dl-meta">.zip + .exe + .msi</div>
+                </div>
+              </div>
+              <div class="squad-item">
+                <span class="sq-badge">M</span>
+                <div>
+                  <div class="dl-name">macOS</div>
+                  <div class="dl-meta">.dmg universal</div>
+                </div>
+              </div>
+              <div class="squad-item">
+                <span class="sq-badge">L</span>
+                <div>
+                  <div class="dl-name">Linux</div>
+                  <div class="dl-meta">.AppImage + .deb</div>
+                </div>
+              </div>
+              <div class="squad-item">
+                <span class="sq-badge">0</span>
+                <div>
+                  <div class="dl-name">License</div>
+                  <div class="dl-meta">free &amp; local-only</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
