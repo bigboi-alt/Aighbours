@@ -747,9 +747,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                         }))
                       }
                     >
-                      <option value="instrument">Inter (Clean)</option>
+                      <option value="instrument">Plus Jakarta Sans</option>
+                      <option value="space">Inter</option>
                       <option value="mono">JetBrains Mono</option>
-                      <option value="space">Instrument Serif</option>
                     </select>
                   </div>
                 </div>

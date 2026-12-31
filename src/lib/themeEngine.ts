@@ -2,8 +2,8 @@ import { THEME_PRESETS } from '../data/defaults';
 import { StyleSettings } from '../types/vein';
 
 const RADIUS_MAP: Record<StyleSettings['radius'], { sm: string; lg: string; pill: string }> = {
-  sharp: { sm: '5px', lg: '7px', pill: '7px' },
-  minimal: { sm: '8px', lg: '11px', pill: '999px' },
+  sharp: { sm: '6px', lg: '8px', pill: '8px' },
+  minimal: { sm: '8px', lg: '12px', pill: '999px' },
   soft: { sm: '11px', lg: '15px', pill: '999px' },
   pill: { sm: '14px', lg: '18px', pill: '999px' },
 };
@@ -21,8 +21,8 @@ const DENSITY_MAP: Record<StyleSettings['density'], { pad: string; gap: string }
 };
 
 const FONT_MAP: Record<StyleSettings['fontFamily'], string> = {
-  instrument: `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`,
-  space: `'Instrument Serif', Georgia, serif`,
+  instrument: `'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`,
+  space: `'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif`,
   mono: `'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace`,
 };
 
@@ -51,7 +51,7 @@ export function applyStyleSettings(styles: StyleSettings): void {
   root.style.setProperty('--gap', den.gap);
 
   root.style.setProperty('--font-ui', FONT_MAP[styles.fontFamily] || FONT_MAP.instrument);
-  root.style.setProperty('font-size', `${Math.round(13.5 * (styles.fontScale || 1))}px`);
+  root.style.setProperty('font-size', `${Math.round(14 * (styles.fontScale || 1))}px`);
   root.setAttribute('data-theme-mode', preset.mode);
   root.setAttribute('data-theme-id', preset.id);
 }

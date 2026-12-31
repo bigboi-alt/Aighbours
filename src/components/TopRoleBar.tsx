@@ -1,5 +1,15 @@
 import React, { useState } from 'react';
-import { Plus, Settings, Columns2, Activity, Pencil, X, ChevronDown } from 'lucide-react';
+import {
+  Plus,
+  Settings,
+  Columns2,
+  Activity,
+  Pencil,
+  X,
+  ChevronDown,
+  Terminal,
+  PanelLeft,
+} from 'lucide-react';
 import { AgentInstance, WorkspaceConfig } from '../types/vein';
 
 interface TopRoleBarProps {
@@ -7,13 +17,17 @@ interface TopRoleBarProps {
   agents: AgentInstance[];
   focusedAgentId: string | null;
   pinnedIds: string[];
+  showSidebar: boolean;
   showPeerRail: boolean;
+  onToggleSidebar: () => void;
   onSelectAgent: (id: string) => void;
   onTogglePin: (id: string) => void;
   onRenameAgent: (id: string, newName: string) => void;
   onChangeRole: (id: string, newRole: string) => void;
   onCloseAgent: (id: string) => void;
+  onNewChatInstant: () => void;
   onOpenSummon: () => void;
+  onQuickOpenCode: () => void;
   onTogglePeerRail: () => void;
   onOpenSettings: () => void;
   onSwitchWorkspace: () => void;
@@ -24,13 +38,17 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
   agents,
   focusedAgentId,
   pinnedIds,
+  showSidebar,
   showPeerRail,
+  onToggleSidebar,
   onSelectAgent,
   onTogglePin,
   onRenameAgent,
   onChangeRole,
   onCloseAgent,
+  onNewChatInstant,
   onOpenSummon,
+  onQuickOpenCode,
   onTogglePeerRail,
   onOpenSettings,
   onSwitchWorkspace,
@@ -55,9 +73,22 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
     <header className="top-bar">
       <button
         type="button"
+        className={`btn btn-ghost btn-icon ${showSidebar ? 'active' : ''}`}
+        onClick={onToggleSidebar}
+        title="Toggle folders sidebar"
+        style={{
+          color: showSidebar ? 'var(--text-primary)' : 'var(--text-secondary)',
+          background: showSidebar ? 'var(--bg-surface)' : 'transparent',
+        }}
+      >
+        <PanelLeft size={14} />
+      </button>
+
+      <button
+        type="button"
         className="ws-switch"
         onClick={onSwitchWorkspace}
-        title="Switch workspace or folders"
+        title="Switch project"
       >
         <span className="blood-dot" />
         <span>{workspace.name}</span>
@@ -110,7 +141,7 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
                 />
               ) : (
                 <span
-                  style={{ fontSize: '0.78rem', fontWeight: 500 }}
+                  style={{ fontSize: '0.79rem', fontWeight: 500 }}
                   onDoubleClick={(e) => {
                     e.stopPropagation();
                     setEditingField({ id: agent.id, field: 'name', value: agent.name });
@@ -211,28 +242,49 @@ export const TopRoleBar: React.FC<TopRoleBarProps> = ({
         <button
           type="button"
           className="btn btn-ghost"
-          style={{ height: 30, padding: '0 9px', fontSize: '0.76rem' }}
-          onClick={onOpenSummon}
+          style={{ height: 30, padding: '0 9px', fontSize: '0.78rem' }}
+          onClick={onNewChatInstant}
+          title="Open another chat tab"
         >
           <Plus size={13} />
           New Chat
         </button>
+
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ height: 30, padding: '0 9px', fontSize: '0.78rem' }}
+          onClick={onOpenSummon}
+          title="Summon a custom agent, local model, or CLI"
+        >
+          + Agent
+        </button>
+
+        <button
+          type="button"
+          className="btn btn-ghost"
+          style={{ height: 30, padding: '0 9px', fontSize: '0.78rem' }}
+          onClick={onQuickOpenCode}
+          title="Open OpenCode CLI in a split terminal"
+        >
+          <Terminal size={12} />
+          OpenCode
+        </button>
       </div>
 
-      {/* Right utilities */}
+      {/* Right controls */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
         <button
           type="button"
-          className={`btn ${showPeerRail ? '' : 'btn-ghost'}`}
+          className="btn btn-ghost"
           style={{
             height: 30,
             padding: '0 10px',
             background: showPeerRail ? 'var(--bg-surface)' : 'transparent',
-            borderColor: showPeerRail ? 'var(--border-strong)' : 'transparent',
             color: showPeerRail ? 'var(--text-primary)' : 'var(--text-secondary)',
           }}
           onClick={onTogglePeerRail}
-          title="Toggle live shared activity"
+          title="View what every agent is doing"
         >
           <Activity size={13} />
           Activity

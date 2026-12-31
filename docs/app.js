@@ -285,6 +285,8 @@
   }
 
   var KNOWN_NOTES = {
+    'v0.1.2':
+      'Fixed Windows installer to create a permanent Desktop & Start Menu shortcut, switched to clean Antigravity sans-serif typography, Cursor-style instant workspace entry, and inline LLM/Agent/Skills/MCP controls inside every chat.',
     'v0.1.1':
       'Redesigned the desktop app UI with quiet rounded hairlines, zero clutter, clean launcher, and streamlined Settings.',
     'v0.1.0':
@@ -307,10 +309,11 @@
       t.classList.toggle('active', t.getAttribute('data-os') === os);
     });
 
-    var winZip = pickAsset(cachedAssets, [/portable\.zip$/i, /windows.*\.zip$/i, /\.msi$/i, /\.exe$/i]);
+    var winInst = pickAsset(cachedAssets, [/-setup\.exe$/i, /\.msi$/i, /\.exe$/i]);
+    var winZip = pickAsset(cachedAssets, [/portable\.zip$/i, /windows.*\.zip$/i]);
     var macAsset = pickAsset(cachedAssets, [/\.dmg$/i, /darwin.*\.tar\.gz$/i, /\.app\.tar\.gz$/i]);
     var linuxAsset = pickAsset(cachedAssets, [/\.AppImage$/i, /\.deb$/i, /\.rpm$/i]);
-    var target = os === 'macos' ? macAsset : os === 'linux' ? linuxAsset : winZip;
+    var target = os === 'macos' ? macAsset : os === 'linux' ? linuxAsset : winInst || winZip;
 
     var btn = document.getElementById('primary-download');
     var label = document.getElementById('primary-cta-label');
@@ -403,9 +406,9 @@
       var linuxDeb = pickAsset(cachedAssets, [/\.deb$/i]);
 
       var rows = [
-        { title: 'Windows Portable (.zip)', asset: winZip },
-        { title: 'Windows Installer (.exe)', asset: winExe },
+        { title: 'Windows Installer (.exe — Desktop + Start Menu)', asset: winExe },
         { title: 'Windows MSI (.msi)', asset: winMsi },
+        { title: 'Windows Portable (.zip)', asset: winZip },
         { title: 'macOS Universal (.dmg)', asset: macDmg },
         { title: 'Linux AppImage (.AppImage)', asset: linuxApp },
         { title: 'Linux Debian/Ubuntu (.deb)', asset: linuxDeb },

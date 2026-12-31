@@ -1,7 +1,7 @@
 {
   "name": "vein",
   "private": true,
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "VEIN — Minimalist multi-agent terminal & AI workspace",
   "type": "module",
   "scripts": {

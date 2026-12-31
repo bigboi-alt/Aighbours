@@ -1,29 +1,31 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Terminal } from 'lucide-react';
 import {
   AgentInstance,
   PeerActivityEvent,
   VeinAppState,
   WorkspaceConfig,
 } from './types/vein';
-import { DEFAULT_APP_STATE } from './data/defaults';
+import { DEFAULT_APP_STATE, DEFAULT_STYLES } from './data/defaults';
 import { applyStyleSettings } from './lib/themeEngine';
-import { checkBridgeHealth } from './lib/bridge';
 import { WorkspaceLauncher } from './components/WorkspaceLauncher';
 import { TopRoleBar } from './components/TopRoleBar';
+import { FolderSidebar } from './components/FolderSidebar';
 import { ChatPane } from './components/ChatPane';
 import { TerminalPane } from './components/TerminalPane';
 import { PeerActivityRail } from './components/PeerActivityRail';
 import { SummonModal } from './components/SummonModal';
 import { SettingsModal, SettingsTab } from './components/SettingsModal';
 
-const STORAGE_KEY = 'vein_local_state_v1';
+const STORAGE_KEY = 'vein_local_state_v2';
+const LEGACY_STORAGE_KEY = 'vein_local_state_v1';
 
 function loadInitialState(): VeinAppState {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return DEFAULT_APP_STATE;
     const parsed = JSON.parse(raw) as Partial<VeinAppState>;
+    const isLegacy = !localStorage.getItem(STORAGE_KEY);
     return {
       ...DEFAULT_APP_STATE,
       ...parsed,
@@ -35,7 +37,10 @@ function loadInitialState(): VeinAppState {
           ...(parsed.profile?.apiKeys || {}),
         },
       },
-      styles: { ...DEFAULT_APP_STATE.styles, ...(parsed.styles || {}) },
+      // Reset old cached 'mono' style on upgrade so Antigravity-clean typography applies immediately
+      styles: isLegacy
+        ? DEFAULT_STYLES
+        : { ...DEFAULT_APP_STATE.styles, ...(parsed.styles || {}) },
       ai: { ...DEFAULT_APP_STATE.ai, ...(parsed.ai || {}) },
       skills: parsed.skills?.length ? parsed.skills : DEFAULT_APP_STATE.skills,
       mcps: parsed.mcps ?? DEFAULT_APP_STATE.mcps,
@@ -76,15 +81,16 @@ function createAgentFromPersona(
 
 export const App: React.FC = () => {
   const [appState, setAppState] = useState<VeinAppState>(loadInitialState);
-  const [bridgeMode, setBridgeMode] = useState<'tauri' | 'node' | 'offline'>('offline');
   const [workspace, setWorkspace] = useState<WorkspaceConfig | null>(null);
   const [agents, setAgents] = useState<AgentInstance[]>([]);
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const [pinnedIds, setPinnedIds] = useState<string[]>([]);
   const [peerEvents, setPeerEvents] = useState<PeerActivityEvent[]>([]);
+  const [showSidebar, setShowSidebar] = useState(false);
   const [showPeerRail, setShowPeerRail] = useState(false);
   const [showSummon, setShowSummon] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab | null>(null);
+  const [insertSnippet, setInsertSnippet] = useState<{ nonce: number; text: string } | null>(null);
 
   useEffect(() => {
     try {
@@ -98,10 +104,6 @@ export const App: React.FC = () => {
     applyStyleSettings(appState.styles);
   }, [appState.styles]);
 
-  useEffect(() => {
-    void checkBridgeHealth().then((r) => setBridgeMode(r.mode));
-  }, []);
-
   const pushPeerEvent = (ev: Omit<PeerActivityEvent, 'id' | 'timestamp'>) => {
     setPeerEvents((prev) => [
       ...prev.slice(-80),
@@ -109,42 +111,29 @@ export const App: React.FC = () => {
     ]);
   };
 
-  const handleLaunchWorkspace = (
-    cfg: WorkspaceConfig,
-    starterLineup: 'opencode-duo' | 'solo-chat' | 'empty',
-  ) => {
+  // Direct entry: lands straight inside an Antigravity-style chat (plus sidebar if folders exist)
+  const handleLaunchWorkspace = (cfg: WorkspaceConfig) => {
     setWorkspace(cfg);
+    setShowSidebar(cfg.folders.length > 0);
     setAppState((prev) => ({
       ...prev,
       recentWorkspaces: [
         cfg,
-        ...prev.recentWorkspaces.filter((w) => w.name !== cfg.name || w.folders.join('|') !== cfg.folders.join('|')),
+        ...prev.recentWorkspaces.filter(
+          (w) => w.name !== cfg.name || w.folders.join('|') !== cfg.folders.join('|'),
+        ),
       ].slice(0, 8),
     }));
 
     const firstFolder = cfg.folders[0] || '';
     const enabledMcps = appState.mcps.filter((m) => m.enabled).map((m) => m.id);
-    const personas = appState.ai.personas;
+    const defaultChatPersona =
+      appState.ai.personas.find((p) => p.engineKind !== 'cli') || appState.ai.personas[0];
 
-    if (starterLineup === 'opencode-duo') {
-      const cliPersona = personas.find((p) => p.engineKind === 'cli') || personas[0];
-      const chatPersona = personas.find((p) => p.engineKind !== 'cli') || personas[1] || personas[0];
-      const a1 = createAgentFromPersona(cliPersona, firstFolder, enabledMcps);
-      const a2 = createAgentFromPersona(chatPersona, firstFolder, enabledMcps);
-      setAgents([a1, a2]);
-      setPinnedIds([a1.id, a2.id]);
-      setFocusedId(a2.id);
-    } else if (starterLineup === 'solo-chat') {
-      const chatPersona = personas.find((p) => p.engineKind !== 'cli') || personas[0];
-      const a1 = createAgentFromPersona(chatPersona, firstFolder, enabledMcps);
-      setAgents([a1]);
-      setPinnedIds([a1.id]);
-      setFocusedId(a1.id);
-    } else {
-      setAgents([]);
-      setPinnedIds([]);
-      setFocusedId(null);
-    }
+    const starterChat = createAgentFromPersona(defaultChatPersona, firstFolder, enabledMcps);
+    setAgents([starterChat]);
+    setPinnedIds([starterChat.id]);
+    setFocusedId(starterChat.id);
 
     setPeerEvents([
       {
@@ -156,8 +145,8 @@ export const App: React.FC = () => {
         kind: 'system',
         summary:
           cfg.folders.length === 0
-            ? `Opened Scratchpad "${cfg.name}" (no folder)`
-            : `Opened "${cfg.name}" with ${cfg.folders.length} folder(s)`,
+            ? `Opened "${cfg.name}" (no folder)`
+            : `Opened "${cfg.name}" (${cfg.folders.length} folder${cfg.folders.length > 1 ? 's' : ''})`,
       },
     ]);
   };
@@ -165,18 +154,42 @@ export const App: React.FC = () => {
   const handleSummonAgent = (agent: AgentInstance) => {
     setAgents((prev) => [...prev, agent]);
     setFocusedId(agent.id);
-    setPinnedIds((prev) => {
-      if (prev.length < 2) return [...prev, agent.id];
-      return prev;
-    });
+    setPinnedIds((prev) => (prev.length < 2 ? [...prev, agent.id] : [...prev.slice(-1), agent.id]));
     setShowSummon(false);
     pushPeerEvent({
       agentId: agent.id,
       agentName: agent.name,
       agentRole: agent.role,
       kind: 'system',
-      summary: `Summoned as ${agent.role}`,
+      summary: `Opened ${agent.name} (${agent.role})`,
     });
+  };
+
+  const handleNewChatInstant = () => {
+    if (!workspace) return;
+    const firstFolder = workspace.folders[0] || '';
+    const enabledMcps = appState.mcps.filter((m) => m.enabled).map((m) => m.id);
+    const chatCount = agents.filter((a) => a.engineKind !== 'cli').length + 1;
+    const persona =
+      appState.ai.personas.find((p) => p.engineKind !== 'cli') || appState.ai.personas[0];
+    const nextChat = createAgentFromPersona(
+      { ...persona, name: `Chat ${chatCount}`, role: 'assistant' },
+      firstFolder,
+      enabledMcps,
+    );
+    handleSummonAgent(nextChat);
+  };
+
+  const handleQuickOpenCode = () => {
+    if (!workspace) return;
+    const firstFolder = workspace.folders[0] || '';
+    const cliPersona =
+      appState.ai.personas.find((p) => p.cliCommand === 'opencode') ||
+      appState.ai.personas.find((p) => p.engineKind === 'cli');
+    if (cliPersona) {
+      const termAgent = createAgentFromPersona(cliPersona, firstFolder, []);
+      handleSummonAgent(termAgent);
+    }
   };
 
   const updateAgent = (id: string, patch: Partial<AgentInstance>) => {
@@ -185,10 +198,7 @@ export const App: React.FC = () => {
 
   const handleTogglePin = (id: string) => {
     setPinnedIds((prev) => {
-      if (prev.includes(id)) {
-        const next = prev.filter((x) => x !== id);
-        return next;
-      }
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
       return [...prev.slice(-2), id];
     });
     setFocusedId(id);
@@ -197,9 +207,7 @@ export const App: React.FC = () => {
   const handleCloseAgent = (id: string) => {
     setAgents((prev) => {
       const next = prev.filter((a) => a.id !== id);
-      if (focusedId === id) {
-        setFocusedId(next[0]?.id || null);
-      }
+      if (focusedId === id) setFocusedId(next[0]?.id || null);
       return next;
     });
     setPinnedIds((prev) => prev.filter((x) => x !== id));
@@ -214,7 +222,7 @@ export const App: React.FC = () => {
         agentName: from.name,
         agentRole: from.role,
         kind: 'handoff',
-        summary: `Shared snippet with ${target.name} (${target.role})`,
+        summary: `Shared snippet with ${target.name}`,
         detail: content,
       });
       setFocusedId(target.id);
@@ -227,7 +235,7 @@ export const App: React.FC = () => {
         {
           id: crypto.randomUUID(),
           role: 'system',
-          content: `Handoff from **${from.name}** (${from.role}):\n\n${content}`,
+          content: `From **${from.name}** (${from.role}):\n\n${content}`,
           timestamp: Date.now(),
         },
       ],
@@ -237,12 +245,38 @@ export const App: React.FC = () => {
       agentName: from.name,
       agentRole: from.role,
       kind: 'handoff',
-      summary: `Handed off output to ${target.name}`,
+      summary: `Passed output to ${target.name}`,
     });
     setFocusedId(target.id);
     if (!pinnedIds.includes(target.id)) {
       setPinnedIds((prev) => [...prev.slice(-1), target.id]);
     }
+  };
+
+  const handleAddWorkspaceFolders = (newFolders: string[]) => {
+    if (!workspace) return;
+    const merged = Array.from(new Set([...workspace.folders, ...newFolders]));
+    const updated: WorkspaceConfig = {
+      ...workspace,
+      folders: merged,
+      mode: merged.length > 1 ? 'multi' : merged.length === 1 ? 'single' : 'scratch',
+      name:
+        workspace.name === 'Scratchpad' && merged.length > 0
+          ? merged[0].split(/[/\\]/).filter(Boolean).pop() || 'Project'
+          : workspace.name,
+    };
+    setWorkspace(updated);
+    setShowSidebar(true);
+  };
+
+  const handleRemoveWorkspaceFolder = (target: string) => {
+    if (!workspace) return;
+    const remaining = workspace.folders.filter((f) => f !== target);
+    setWorkspace({
+      ...workspace,
+      folders: remaining,
+      mode: remaining.length > 1 ? 'multi' : remaining.length === 1 ? 'single' : 'scratch',
+    });
   };
 
   const visibleAgents = useMemo(() => {
@@ -260,17 +294,12 @@ export const App: React.FC = () => {
     <div className="vein-shell">
       {!workspace ? (
         <WorkspaceLauncher
-          profile={appState.profile}
-          skills={appState.skills}
-          mcps={appState.mcps}
-          personas={appState.ai.personas}
           recentWorkspaces={appState.recentWorkspaces}
-          bridgeMode={bridgeMode}
           onLaunch={handleLaunchWorkspace}
           onClearRecents={() =>
             setAppState((prev) => ({ ...prev, recentWorkspaces: [] }))
           }
-          onOpenSettings={(tab) => setSettingsTab(tab || 'profile')}
+          onOpenSettings={() => setSettingsTab('profile')}
         />
       ) : (
         <>
@@ -279,7 +308,9 @@ export const App: React.FC = () => {
             agents={agents}
             focusedAgentId={focusedId}
             pinnedIds={pinnedIds}
+            showSidebar={showSidebar}
             showPeerRail={showPeerRail}
+            onToggleSidebar={() => setShowSidebar((v) => !v)}
             onSelectAgent={(id) => {
               setFocusedId(id);
               if (pinnedIds.length <= 1) setPinnedIds([id]);
@@ -288,13 +319,26 @@ export const App: React.FC = () => {
             onRenameAgent={(id, name) => updateAgent(id, { name })}
             onChangeRole={(id, role) => updateAgent(id, { role })}
             onCloseAgent={handleCloseAgent}
+            onNewChatInstant={handleNewChatInstant}
             onOpenSummon={() => setShowSummon(true)}
+            onQuickOpenCode={handleQuickOpenCode}
             onTogglePeerRail={() => setShowPeerRail((v) => !v)}
             onOpenSettings={() => setSettingsTab('skills')}
             onSwitchWorkspace={() => setWorkspace(null)}
           />
 
           <main className="workspace-body">
+            {showSidebar && (
+              <FolderSidebar
+                workspace={workspace}
+                onAddFolders={handleAddWorkspaceFolders}
+                onRemoveFolder={handleRemoveWorkspaceFolder}
+                onInsertReference={(text) =>
+                  setInsertSnippet({ nonce: Date.now(), text })
+                }
+              />
+            )}
+
             {visibleAgents.length === 0 ? (
               <div
                 className="surface-elevated"
@@ -308,14 +352,20 @@ export const App: React.FC = () => {
                   padding: 24,
                 }}
               >
-                <div className="serif" style={{ fontSize: '1.6rem' }}>Empty workspace</div>
+                <div style={{ fontSize: '1.1rem', fontWeight: 600 }}>No chats open</div>
                 <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
-                  Open a chat, local model, or OpenCode terminal.
+                  Start a chat, pick a model, or open OpenCode inside this workspace.
                 </div>
-                <button type="button" className="btn btn-primary" onClick={() => setShowSummon(true)}>
-                  <Plus size={14} />
-                  New Chat
-                </button>
+                <div style={{ display: 'flex', gap: 8, marginTop: 4 }}>
+                  <button type="button" className="btn btn-primary" onClick={handleNewChatInstant}>
+                    <Plus size={14} />
+                    New Chat
+                  </button>
+                  <button type="button" className="btn" onClick={handleQuickOpenCode}>
+                    <Terminal size={13} />
+                    OpenCode
+                  </button>
+                </div>
               </div>
             ) : (
               <div className={`agent-stage ${stageColsClass}`}>
@@ -337,6 +387,7 @@ export const App: React.FC = () => {
                       key={agent.id}
                       agent={agent}
                       allAgents={agents}
+                      personas={appState.ai.personas}
                       peerEvents={peerEvents}
                       skills={appState.skills}
                       mcps={appState.mcps}
@@ -344,10 +395,12 @@ export const App: React.FC = () => {
                       ai={appState.ai}
                       workspace={workspace}
                       isFocused={agent.id === focusedId}
+                      externalInsertText={agent.id === focusedId ? insertSnippet : null}
                       onFocus={() => setFocusedId(agent.id)}
                       onUpdateAgent={updateAgent}
                       onPushPeerEvent={pushPeerEvent}
                       onHandoffToAgent={handleHandoff}
+                      onOpenSettingsTab={(tab) => setSettingsTab(tab)}
                     />
                   ),
                 )}
@@ -366,8 +419,8 @@ export const App: React.FC = () => {
                 onBroadcastNote={(note) =>
                   pushPeerEvent({
                     agentId: 'user',
-                    agentName: appState.profile.displayName || 'Operator',
-                    agentRole: 'Directive',
+                    agentName: appState.profile.displayName || 'You',
+                    agentRole: 'Note',
                     kind: 'system',
                     summary: note,
                   })

@@ -1,6 +1,6 @@
 [package]
 name = "vein"
-version = "0.1.1"
+version = "0.1.2"
 description = "VEIN — Minimalist multi-agent terminal & AI workspace"
 authors = ["VEIN Contributors"]
 edition = "2021"
